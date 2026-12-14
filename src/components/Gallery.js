@@ -1,413 +1,575 @@
-import React, { useState, useEffect } from "react";
+
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-// SLIDER IMAGES
-import image21 from "../assets/image21.jpg";
-import image22 from "../assets/image22.jpg";
-//import image3 from "../assets/image3.jpg";
-//import image4 from "../assets/image4.jpg";
-import image10 from "../assets/image10.jpg";
-import image11 from "../assets/image11.jpg";
-import image12 from "../assets/image12.jpg";
-import image13 from "../assets/image13.jpg";
-import image9 from "../assets/image9.jpg";
-import image7 from "../assets/image7.jpg";
+import img1 from "../assets/img1.jpg";
+import img2 from "../assets/img2.jpg";
+import img3 from "../assets/img3.jpg";
+import img4 from "../assets/img4.jpg";
+import img5 from "../assets/img5.jpg";
+import img6 from "../assets/img6.jpg";
+import img7 from "../assets/img7.jpg";
+import img8 from "../assets/img8.jpg";
+import img9 from "../assets/img9.jpg";
+import img10 from "../assets/img10.jpg";
+import img11 from "../assets/img11.jpg";
 
+const slides = [img1, img2, img3];
+
+const galleryImages = [
+  { image: img1, title: "Into the Wild", category: "Safari Adventures" },
+  { image: img2, title: "African Landscapes", category: "Nature & Scenery" },
+  { image: img3, title: "Wildlife Encounters", category: "Wildlife" },
+  { image: img4, title: "The Safari Experience", category: "Safari Adventures" },
+  { image: img5, title: "Nature's Beauty", category: "Nature & Scenery" },
+  { image: img6, title: "Moments in the Wild", category: "Wildlife" },
+  { image: img7, title: "Explore Africa", category: "Safari Adventures" },
+  { image: img8, title: "Golden Safari Moments", category: "Nature & Scenery" },
+  { image: img9, title: "Wild and Free", category: "Wildlife" },
+  { image: img10, title: "Unforgettable Journeys", category: "Safari Adventures" },
+  { image: img11, title: "Wild ", category: "Wildlife" },
+];
 
 function Gallery() {
-  // HERO SLIDER
-  const slides = [image21, image22];
   const [current, setCurrent] = useState(0);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [activeFilter, setActiveFilter] = useState("All");
 
+  // HERO SLIDER
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
-    }, 4000);
+    }, 5000);
 
     return () => clearInterval(interval);
-  }, [slides.length]);
+  }, []);
 
-  // EXPERIENCES DATA
- const experiences = [
-  {
-    image: image7,
-    title: "Sunrise Wildlife Game Drive",
-    description:
-      "Start the day with an early morning safari where predators return from night hunts and herbivores gather in open plains. The golden sunrise creates perfect lighting for wildlife photography.",
-    details:
-      "This experience focuses on early movement in the savannah. Guests travel in guided safari jeeps while exploring areas where lions, elephants, and giraffes are most active in the morning hours.",
-    highlights: ["Early Morning Safari", "Big Five Sightings", "Photography Moments"],
-  },
-  {
-    image: image7,
-    title: "Elephant & Kilimanjaro Experience",
-    description:
-      "Get close to large elephant herds roaming freely in Amboseli National Park with the breathtaking backdrop of Mount Kilimanjaro.",
-    details:
-      "Visitors enjoy slow-paced viewing stops as elephants cross paths, bathe, and interact naturally. Guides explain herd behavior and migration patterns unique to the region.",
-    highlights: ["Elephant Herds", "Kilimanjaro Views", "Scenic Stops"],
-  },
-  {
-    image: image7,
-    title: "Golden Hour Safari Drive",
-    description:
-      "Experience the savannah during sunset when the landscape transforms into warm golden colors and wildlife becomes active again after the heat of the day.",
-    details:
-      "This drive focuses on cinematic safari moments — silhouettes of giraffes, sunsets over acacia trees, and predator movement as evening approaches.",
-    highlights: ["Sunset Safari", "Golden Hour Light", "Wildlife Silhouettes"],
-  },
-];
+  // CLOSE IMAGE PREVIEW WITH ESCAPE
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setSelectedImage(null);
+
+      if (event.key === "ArrowRight") {
+        setSelectedImage((prev) => {
+          if (!prev) return null;
+          return galleryImages[
+            (galleryImages.indexOf(prev) + 1) % galleryImages.length
+          ];
+        });
+      }
+
+      if (event.key === "ArrowLeft") {
+        setSelectedImage((prev) => {
+          if (!prev) return null;
+          return galleryImages[
+            (galleryImages.indexOf(prev) - 1 + galleryImages.length) %
+              galleryImages.length
+          ];
+        });
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const filters = [
+    "All",
+    "Safari Adventures",
+    "Wildlife",
+    "Nature & Scenery",
+  ];
+
+  const filteredImages =
+    activeFilter === "All"
+      ? galleryImages
+      : galleryImages.filter((item) => item.category === activeFilter);
 
   return (
-    <div className="bg-gradient-to-b from-gray-50 via-white to-gray-50 min-h-screen">
+    <div className="min-h-screen bg-[#f8f8f5] text-gray-900 overflow-hidden">
 
-      {/* HERO SLIDER */}
-      <section className="relative min-h-[80vh] max-h-[850px] flex items-center overflow-hidden">
+      {/* ================= HERO ================= */}
+      <section className="relative h-[65vh] min-h-[480px] overflow-hidden isolate bg-[#082d19]">
 
-        {slides.map((img, index) => (
+        {slides.map((image, index) => (
           <div
             key={index}
-            className={`absolute inset-0 transition-opacity duration-1000 ${
-              index === current ? "opacity-100" : "opacity-0"
+            className={`absolute inset-0 transition-opacity duration-[1500ms] ${
+              current === index ? "opacity-100" : "opacity-0"
             }`}
           >
             <img
-              src={img}
-              alt={`Safari slide ${index + 1}`}
+              src={image}
+              alt={`African safari experience ${index + 1}`}
               className="w-full h-full object-cover scale-105"
             />
           </div>
         ))}
 
-        {/* OVERLAY */}
-        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
 
-        {/* HERO TEXT */}
-        <div className="relative z-10 px-6 text-white max-w-4xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 h-full flex items-center">
+          <div className="max-w-3xl text-white">
 
-          <p className="uppercase tracking-[6px] text-yellow-400 mb-4 text-sm sm:text-base">
-            Safari Experiences
-          </p>
+            <div className="flex items-center gap-3 mb-6">
+              <span className="w-12 h-[2px] bg-[#D4AF37]" />
+              <span className="uppercase tracking-[5px] text-[#D4AF37] text-xs sm:text-sm font-semibold">
+                Renlen Tours & Safaris
+              </span>
+            </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
-            Explore Kenya’s Wildlife in Motion
-          </h1>
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] mb-7">
+              Every Journey
+              <br />
+              <span className="text-[#D4AF37] italic font-light">
+                Tells a Story.
+              </span>
+            </h1>
 
-          <p className="text-gray-300 text-sm sm:text-lg leading-7 sm:leading-8">
-            Real safari journeys captured across Kenya — Amboseli, Tsavo, and beyond.
-          </p>
+            <p className="text-gray-200 text-base sm:text-lg leading-8 max-w-xl mb-9">
+              Discover the beauty of Africa through extraordinary wildlife
+              encounters, breathtaking landscapes and unforgettable safari
+              moments.
+            </p>
 
+            <div className="flex flex-wrap gap-4">
+              <a
+                href="#gallery"
+                className="bg-[#D4AF37] hover:bg-[#bd982b] text-black px-8 py-4 rounded-full font-bold text-sm transition duration-300"
+              >
+                Explore Gallery <span className="ml-2">↗</span>
+              </a>
+
+              <Link
+                to="/contact"
+                className="border border-white/70 hover:bg-white hover:text-black text-white px-8 py-4 rounded-full font-semibold text-sm transition duration-300"
+              >
+                Plan Your Safari
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* SLIDER CONTROLS */}
+        <div className="absolute bottom-9 right-8 md:right-14 z-20 flex items-center gap-3">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrent(index)}
+              aria-label={`Show slide ${index + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                current === index
+                  ? "w-12 bg-[#D4AF37]"
+                  : "w-5 bg-white/60 hover:bg-white"
+              }`}
+            />
+          ))}
+        </div>
+
+        <div className="absolute bottom-9 left-8 md:left-14 text-white/70 text-xs tracking-[3px] uppercase">
+          Discover · Experience · Remember
         </div>
       </section>
 
+      {/* ================= INTRODUCTION ================= */}
+      <section className="py-20 md:py-28 px-6">
+        <div className="max-w-4xl mx-auto text-center">
 
-      {/* SAFARI MOMENTS GALLERY */}
-<section className="py-24 bg-[#F8F8F6] overflow-hidden">
+          <span className="text-[#B08D27] uppercase tracking-[5px] text-xs font-bold">
+            The Beauty of Africa
+          </span>
 
-<div className="max-w-7xl mx-auto px-6 md:px-10">
+          <h2 className="text-3xl sm:text-5xl font-bold mt-5 leading-tight">
+            A Collection of
+            <span className="block text-[#B08D27] font-light italic mt-2">
+              Extraordinary Moments
+            </span>
+          </h2>
 
-{/* Header */}
-<div className="text-center mb-16">
+          <p className="text-gray-600 leading-8 mt-7 text-sm sm:text-base max-w-3xl mx-auto">
+            From the open savannahs to spectacular wildlife encounters,
+            explore a collection of moments that capture the spirit of
+            travelling through Africa. Every photograph reflects the beauty,
+            adventure and memories waiting to be discovered.
+          </p>
 
-<span className="uppercase tracking-[5px] text-[#D4AF37] font-semibold">
-
-Safari Moments
-
-</span>
-
-<h2 className="text-4xl md:text-5xl font-bold mt-4">
-
-Capture The Beauty Of
-<span className="text-[#D4AF37]">
- Africa
-</span>
-
-</h2>
-
-<p className="mt-6 max-w-3xl mx-auto text-gray-600 leading-8">
-
-Every safari tells a story. Witness breathtaking landscapes,
-wildlife encounters and unforgettable moments.
-
-</p>
-
-</div>
-
-
-{/* Gallery Layout */}
-<div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-
-{/* Left Large */}
-<div className="md:col-span-2 md:row-span-2 rounded-[35px] overflow-hidden group relative">
-
-<img
-src={image9}
-alt=""
-className="w-full h-full object-cover min-h-[620px] group-hover:scale-110 transition duration-[1500ms]"
-/>
-
-<div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent"></div>
-
-<div className="absolute bottom-8 left-8 text-white">
-
-<h3 className="text-3xl font-bold mb-2">
-Wild Adventures
-</h3>
-
-<p className="text-gray-300">
-Experience Africa's beauty
-</p>
-
-</div>
-
-</div>
-
-{/* Right Images */}
-
-{[
-image10,
-image11,
-image12,
-image13
-].map((img,index)=>(
-
-<div
-key={index}
-className="rounded-[30px] overflow-hidden relative group"
->
-
-<img
-src={img}
-alt=""
-className="w-full h-[300px] object-cover group-hover:scale-110 transition duration-[1200ms]"
-/>
-
-<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition"></div>
-
-<div className="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition">
-
-<div className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-full text-white text-sm">
-
-Explore
-
-</div>
-
-</div>
-
-</div>
-
-))}
-
-</div>
-
-</div>
-</section>
-
-      {/* EXPERIENCE GRID */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-
-  {/* HEADER */}
-  <div className="text-center mb-14 sm:mb-16">
-    <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-4">
-      Safari Experience Highlights
-    </h2>
-
-    <p className="text-gray-600 max-w-3xl mx-auto text-sm sm:text-lg leading-7 sm:leading-8">
-      Every safari journey is a guided wildlife adventure across Kenya’s national parks. Our visitors experience close animal encounters, scenic landscapes, and authentic African safari moments from sunrise to sunset.
-    </p>
-  </div>
-
-  {/* GRID */}
-  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
-
-    {experiences.map((item, index) => (
-      <div
-        key={index}
-        className="group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition duration-500"
-      >
-
-        {/* IMAGE */}
-        <div className="relative h-64 sm:h-80 overflow-hidden">
-          <img
-            src={item.image}
-            alt={item.title}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
-          />
-
-          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition" />
+          <div className="w-16 h-[2px] bg-[#D4AF37] mx-auto mt-9" />
         </div>
+      </section>
 
-        {/* CONTENT */}
-        <div className="p-5 sm:p-6">
+      {/* ================= GALLERY ================= */}
+      <section id="gallery" className="pb-24 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto">
 
-          {/* TITLE */}
-          <h3 className="text-xl sm:text-2xl font-bold mb-2 text-gray-800">
-            {item.title}
-          </h3>
+          {/* SECTION HEADER */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-7 mb-12">
 
-          {/* SHORT DESCRIPTION */}
-          <p className="text-gray-600 text-sm sm:text-base leading-7 mb-3">
-            {item.description}
-          </p>
-
-          {/* EXTRA EXPERIENCE DETAIL (NEW) */}
-          <p className="text-gray-500 text-sm leading-6 mb-4">
-            During this experience, guests are guided by professional safari drivers through
-            open savannahs where they may encounter elephants, lions, giraffes, zebras,
-            and other wildlife in their natural habitat. Every trip includes photography stops,
-            storytelling from guides, and scenic viewpoints across Amboseli and surrounding parks.
-          </p>
-
-          {/* HIGHLIGHTS */}
-          <div className="flex flex-wrap gap-2 mb-2">
-            {item.highlights.map((h, i) => (
-              <span
-                key={i}
-                className="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-semibold"
-              >
-                {h}
+            <div>
+              <span className="text-[#B08D27] uppercase tracking-[4px] text-xs font-bold">
+                Our Photo Collection
               </span>
+
+              <h2 className="text-3xl sm:text-5xl font-bold mt-4">
+                Moments Worth
+                <span className="text-[#B08D27]"> Remembering</span>
+              </h2>
+
+              <p className="text-gray-500 mt-4 max-w-xl leading-7">
+                Explore the landscapes, wildlife and experiences that make
+                every African adventure unique.
+              </p>
+            </div>
+
+            <span className="text-sm text-gray-500">
+              {filteredImages.length} Photographs
+            </span>
+          </div>
+
+          {/* FILTERS */}
+          <div className="flex flex-wrap gap-3 mb-10">
+            {filters.map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setActiveFilter(filter)}
+                className={`px-5 py-3 rounded-full text-xs sm:text-sm font-semibold transition duration-300 ${
+                  activeFilter === filter
+                    ? "bg-[#123D2A] text-white shadow-lg"
+                    : "bg-white text-gray-600 hover:bg-[#e9e5d8]"
+                }`}
+              >
+                {filter}
+              </button>
             ))}
           </div>
 
-          {/* EXPERIENCE NOTE (NEW SMALL INFO LINE) */}
-          <p className="text-xs text-gray-400 mt-2">
-            ✔ Includes guided game drive • ✔ Photography stops • ✔ Wildlife tracking
-          </p>
+          {/* IMAGE GRID */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
+            {filteredImages.map((item, index) => (
+              <button
+                key={item.title}
+                onClick={() => setSelectedImage(item)}
+                className={`group relative text-left overflow-hidden rounded-2xl bg-gray-200 shadow-sm hover:shadow-2xl transition-all duration-500 ${
+                  index === 0 && activeFilter === "All"
+                    ? "lg:col-span-2 lg:row-span-2"
+                    : ""
+                }`}
+              >
+                <div
+                  className={`relative overflow-hidden ${
+                    index === 0 && activeFilter === "All"
+                      ? "h-[360px] sm:h-[500px] lg:h-full min-h-[420px]"
+                      : "h-[300px] sm:h-[320px]"
+                  }`}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1200ms]"
+                  />
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-90 group-hover:opacity-100 transition" />
+
+                  <div className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white group-hover:bg-[#D4AF37] group-hover:text-black transition duration-300">
+                    ↗
+                  </div>
+
+                  <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-7 text-white">
+                    <span className="text-[#E3C66A] text-[10px] sm:text-xs uppercase tracking-[3px] font-semibold">
+                      {item.category}
+                    </span>
+
+                    <h3 className="text-xl sm:text-2xl font-bold mt-2">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-white/70 text-xs mt-3 opacity-0 group-hover:opacity-100 transition duration-300">
+                      View photograph
+                    </p>
+                  </div>
+                </div>
+              </button>
+            ))}
+
+          </div>
         </div>
+      </section>
 
-      </div>
-    ))}
-  </div>
-</section>
+      {/* ================= EXPERIENCE HIGHLIGHTS ================= */}
+      <section className="bg-[#102F22] text-white py-24 px-6">
 
-      {/* CTA */}
-      <section className="relative py-20 sm:py-28 px-6 text-center text-white overflow-hidden">
+        <div className="max-w-7xl mx-auto">
 
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,215,0,0.18),transparent_70%)]" />
+          <div className="text-center mb-16">
+            <span className="text-[#D4AF37] uppercase tracking-[5px] text-xs font-bold">
+              Beyond The Photographs
+            </span>
 
-        <div className="relative max-w-3xl mx-auto">
+            <h2 className="text-3xl sm:text-5xl font-bold mt-5">
+              Experience Africa
+              <span className="block italic text-[#D4AF37] font-light mt-2">
+                For Yourself
+              </span>
+            </h2>
 
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-5">
-            Want to Experience This in Real Life?
+            <p className="text-gray-300 max-w-2xl mx-auto mt-6 leading-8">
+              The best memories are made when you experience the destination
+              firsthand. Discover the adventures that await you.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+
+            {[
+              {
+                image: img8,
+                number: "01",
+                title: "Wildlife Adventures",
+                description:
+                  "Discover Africa's incredible wildlife and experience the beauty of animals in their natural habitat.",
+              },
+              {
+                image: img9,
+                number: "02",
+                title: "Scenic Landscapes",
+                description:
+                  "Explore breathtaking scenery, beautiful horizons and the unforgettable landscapes of Africa.",
+              },
+              {
+                image: img10,
+                number: "03",
+                title: "Unforgettable Safaris",
+                description:
+                  "Create lasting memories through guided journeys and authentic African safari experiences.",
+              },
+            ].map((item) => (
+              <div
+                key={item.number}
+                className="group bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:-translate-y-2 transition duration-500"
+              >
+                <div className="h-64 overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
+                  />
+                </div>
+
+                <div className="p-7">
+                  <span className="text-[#D4AF37] text-xs tracking-[3px] font-bold">
+                    EXPERIENCE {item.number}
+                  </span>
+
+                  <h3 className="text-xl font-bold mt-3 mb-3">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-gray-300 text-sm leading-7">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+
+          </div>
+        </div>
+      </section>
+
+      {/* ================= BOOKING CTA ================= */}
+      <section className="relative py-24 px-6 overflow-hidden bg-[#f4f1e8]">
+
+        <div className="absolute -top-28 -right-20 w-80 h-80 rounded-full bg-[#D4AF37]/10 blur-3xl" />
+        <div className="absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-[#123D2A]/10 blur-3xl" />
+
+        <div className="relative max-w-4xl mx-auto text-center">
+
+          <span className="uppercase tracking-[5px] text-[#B08D27] text-xs font-bold">
+            Your Adventure Starts Here
+          </span>
+
+          <h2 className="text-3xl sm:text-5xl font-bold mt-5 leading-tight">
+            Ready to Create Your
+            <span className="block text-[#B08D27] italic font-light mt-2">
+              Own African Story?
+            </span>
           </h2>
 
-          <p className="text-gray-300 text-sm sm:text-lg mb-10 leading-7 sm:leading-8">
-            Book your safari with us and enjoy real wildlife encounters, guided tours, and unforgettable African adventures.
+          <p className="text-gray-600 max-w-2xl mx-auto mt-6 mb-9 leading-8">
+            Let us help you plan an unforgettable safari. Discover remarkable
+            destinations, incredible wildlife and experiences worth remembering.
           </p>
 
-          <a
-            href="https://wa.me/+254717554177"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-block bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-8 sm:px-10 py-4 rounded-xl shadow-lg transition"
-          >
-            Book Safari Experience
-          </a>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <a
+              href="https://wa.me/254717554177"
+              target="_blank"
+              rel="noreferrer"
+              className="bg-[#123D2A] hover:bg-[#1b5239] text-white px-9 py-4 rounded-full font-bold text-sm transition shadow-lg"
+            >
+              Book Your Safari ↗
+            </a>
+
+            <Link
+              to="/contact"
+              className="border border-[#123D2A] text-[#123D2A] hover:bg-[#123D2A] hover:text-white px-9 py-4 rounded-full font-bold text-sm transition"
+            >
+              Contact Our Team
+            </Link>
+          </div>
 
         </div>
       </section>
 
-      {/* FOOTER */}
- <footer className="relative overflow-hidden bg-black text-white py-16">
-     <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-   
-       {/* Brand */}
-       <div>
-         <h2 className="text-3xl font-bold text-yellow-500 mb-2">
-           Renlen Tours and safaris
-         </h2>
-   
-         <p className="text-xs text-gray-500 mb-1">
-           Website designed & developed by Dennis Musa
-         </p>
-   
-         <p className="text-gray-400 leading-8 mb-3">
-           Professional safari vehicle hire services in kajiado ,kenya. Safe, comfortable, and unforgettable safari experiences.
-         </p>
-   
-         <a
-           href="https://dennismusa.netlify.app/"
-           target="_blank"
-           rel="noreferrer"
-           className="text-yellow-500 hover:underline text-sm font-semibold"
-         >
-           View Developer Portfolio
-         </a>
-       </div>
-   
-       {/* Links */}
-       <div>
-         <h3 className="text-xl font-bold mb-5">Quick Links</h3>
-   
-         <ul className="space-y-4 text-gray-400">
-           <li>
-             <Link to="/" className="hover:text-yellow-500 transition">
-               Home
-             </Link>
-           </li>
-   
-           <li>
-             <Link to="/vehicles" className="hover:text-yellow-500 transition">
-               Fleet
-             </Link>
-           </li>
-   
-           <li>
-             <Link to="/gallery" className="hover:text-yellow-500 transition">
-               Gallery
-             </Link>
-           </li>
-   
-           <li>
-             <Link to="/contact" className="hover:text-yellow-500 transition">
-               Contact
-             </Link>
-           </li>
-         </ul>
-       </div>
-   
-       {/* Services */}
-       <div>
-         <h3 className="text-xl font-bold mb-5">Services</h3>
-   
-         <ul className="space-y-4 text-gray-400">
-           <li>Safari Vehicle Hire</li>
-           <li>Airport Transfers</li>
-           <li>Group Tours</li>
-           <li>Private Safari Trips</li>
-         </ul>
-       </div>
-   
-       {/* Contact */}
-       <div>
-         <h3 className="text-xl font-bold mb-5">Contact Info</h3>
-   
-         <ul className="space-y-4 text-gray-400">
-           <li>📍 Kajiado, Kenya</li>
-           <li>📞 +254717554177</li>
-           <li>✉ renlentours@gmail.com</li>
-         </ul>
-   
-         <a
-           href="https://wa.me/+254717554177"
-           target="_blank"
-           rel="noreferrer"
-           className="inline-block mt-6 bg-green-500 hover:bg-green-600 text-black font-bold px-6 py-3 rounded-lg transition"
-         >
-           WhatsApp Booking
-         </a>
-       </div>
-     </div>
-   
-     {/* Bottom */}
-     <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
-       © 2026 Renlen Tours and safaris . All Rights Reserved.
-     </div>
-   </footer>
+      {/* ================= FOOTER ================= */}
+      <footer className="bg-[#091b14] text-white pt-16 pb-8 px-6">
+
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+
+          {/* BRAND */}
+          <div>
+            <h2 className="text-2xl font-bold text-[#D4AF37]">
+              Renlen Tours
+            </h2>
+
+            <p className="text-gray-400 text-sm leading-7 mt-5">
+              Discover Africa with memorable journeys, professional safari
+              experiences and a passion for exploring the wild.
+            </p>
+
+            <p className="text-gray-500 text-xs mt-5">
+              Website designed & developed by Dennis Musa
+            </p>
+
+            <a
+              href="https://dennismusa.netlify.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block text-[#D4AF37] text-sm mt-3 hover:underline"
+            >
+              Developer Portfolio ↗
+            </a>
+          </div>
+
+          {/* QUICK LINKS */}
+          <div>
+            <h3 className="font-bold text-lg mb-6">Quick Links</h3>
+
+            <ul className="space-y-4 text-gray-400 text-sm">
+              <li><Link to="/" className="hover:text-[#D4AF37]">Home</Link></li>
+              <li><Link to="/vehicles" className="hover:text-[#D4AF37]">Fleet</Link></li>
+              <li><Link to="/gallery" className="hover:text-[#D4AF37]">Gallery</Link></li>
+              <li><Link to="/contact" className="hover:text-[#D4AF37]">Contact</Link></li>
+            </ul>
+          </div>
+
+          {/* SERVICES */}
+          <div>
+            <h3 className="font-bold text-lg mb-6">Our Services</h3>
+
+            <ul className="space-y-4 text-gray-400 text-sm">
+              <li>Safari Vehicle Hire</li>
+              <li>Airport Transfers</li>
+              <li>Group Tours</li>
+              <li>Private Safari Trips</li>
+            </ul>
+          </div>
+
+          {/* CONTACT */}
+          <div>
+            <h3 className="font-bold text-lg mb-6">Get In Touch</h3>
+
+            <ul className="space-y-4 text-gray-400 text-sm">
+              <li>📍 Kajiado, Kenya</li>
+              <li>📞 +254 717 554 177</li>
+              <li>✉ renlentours@gmail.com</li>
+            </ul>
+
+            <a
+              href="https://wa.me/254717554177"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block mt-7 bg-[#D4AF37] hover:bg-[#bd982b] text-black px-6 py-3 rounded-full text-sm font-bold transition"
+            >
+              WhatsApp Booking ↗
+            </a>
+          </div>
+
+        </div>
+
+        <div className="max-w-7xl mx-auto border-t border-white/10 mt-14 pt-7 flex flex-col sm:flex-row justify-between gap-4 text-xs text-gray-500">
+          <p>© {new Date().getFullYear()} Renlen Tours & Safaris. All Rights Reserved.</p>
+          <p>Explore Africa. Experience More.</p>
+        </div>
+      </footer>
+
+      {/* ================= IMAGE LIGHTBOX ================= */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setSelectedImage(null)}
+        >
+          <button
+            onClick={() => setSelectedImage(null)}
+            className="absolute top-6 right-6 text-white text-3xl hover:text-[#D4AF37] transition"
+            aria-label="Close image preview"
+          >
+            ×
+          </button>
+
+          <button
+            onClick={(event) => {
+              event.stopPropagation();
+              const index = galleryImages.indexOf(selectedImage);
+              setSelectedImage(
+                galleryImages[
+                  (index - 1 + galleryImages.length) % galleryImages.length
+                ]
+              );
+            }}
+            className="absolute left-3 sm:left-8 text-white text-4xl hover:text-[#D4AF37] transition"
+            aria-label="Previous image"
+          >
+            ‹
+          </button>
+
+          <div
+            className="max-w-5xl w-full"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img
+              src={selectedImage.image}
+              alt={selectedImage.title}
+              className="w-full max-h-[75vh] object-contain rounded-xl"
+            />
+
+            <div className="text-center mt-5">
+              <p className="text-[#D4AF37] text-xs uppercase tracking-[3px]">
+                {selectedImage.category}
+              </p>
+              <h3 className="text-white text-xl sm:text-2xl font-bold mt-2">
+                {selectedImage.title}
+              </h3>
+            </div>
+          </div>
+
+          <button
+            onClick={(event) => {
+              event.stopPropagation();
+              const index = galleryImages.indexOf(selectedImage);
+              setSelectedImage(
+                galleryImages[(index + 1) % galleryImages.length]
+              );
+            }}
+            className="absolute right-3 sm:right-8 text-white text-4xl hover:text-[#D4AF37] transition"
+            aria-label="Next image"
+          >
+            ›
+          </button>
+        </div>
+      )}
 
     </div>
   );

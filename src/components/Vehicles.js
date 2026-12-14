@@ -1,5 +1,5 @@
-/* eslint-disable no-undef */
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import image5 from "../assets/image5.jpg";
@@ -9,28 +9,29 @@ import image0 from "../assets/image0.jpg";
 import cruiser1 from "../assets/cruiser1.jpg";
 import cruiser2 from "../assets/cruiser2.jpg";
 import safarivan from "../assets/safarivan.jpg";
-//import cruiser5 from "../assets/cruiser5.jpg";
 
 function FleetShowcase() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(0);
 
   const fleet = [
     {
+      id: 1,
       name: "Toyota Land Cruiser",
       image: cruiser1,
-      gallery: [image5, image5],
+      gallery: [cruiser1, image5, image6],
       seats: "7 Seats",
       type: "4x4 Safari Jeep",
-      price: " 270 ",
-      category: "4x4",
-      rating: 4.9,
+      price: "270",
+      categories: ["4x4", "luxury"],
+      rating: "4.9",
       transmission: "Automatic",
       fuel: "Diesel",
       location: "Amboseli & Tsavo",
       description:
-        "Powerful 4x4 safari jeep designed for rugged terrain, wildlife photography, and premium comfort during long game drives.",
+        "Experience Kenya's wilderness in a powerful 4x4 Land Cruiser, designed for rugged terrain, wildlife photography and comfortable long-distance game drives.",
       features: [
         "Pop-up Roof",
         "Charging Ports",
@@ -39,19 +40,20 @@ function FleetShowcase() {
       ],
     },
     {
+      id: 2,
       name: "Safari Tour Van",
       image: safarivan,
-      gallery: [image6, image7],
+      gallery: [safarivan, image6, image7],
       seats: "9 Seats",
       type: "Tour Van",
-      price: "210 ",
-      category: "group",
-      rating: 4.7,
+      price: "210",
+      categories: ["group"],
+      rating: "4.7",
       transmission: "Manual",
       fuel: "Diesel",
       location: "Nairobi & Amboseli",
       description:
-        "Affordable and comfortable safari van ideal for families and group adventures across Kenya’s top destinations.",
+        "A comfortable and practical safari van ideal for families, small groups and travellers exploring Kenya's beautiful wildlife destinations.",
       features: [
         "Large Windows",
         "Air Conditioning",
@@ -59,21 +61,21 @@ function FleetShowcase() {
         "Group Friendly",
       ],
     },
-    
     {
+      id: 3,
       name: "Extended Safari Van",
       image: cruiser2,
-      gallery: [image5, image5],
+      gallery: [cruiser2, image5, image7],
       seats: "10 Seats",
       type: "Group Tour Vehicle",
-      price: "270  ",
-      category: "group",
-      rating: 4.6,
+      price: "270",
+      categories: ["group"],
+      rating: "4.6",
       transmission: "Manual",
       fuel: "Diesel",
       location: "Group Safari Tours",
       description:
-        "Large capacity safari van perfect for tour companies, school trips, and travel groups exploring Kenya.",
+        "A spacious group safari vehicle suitable for tour groups, families, school trips and organised journeys across Kenya.",
       features: [
         "Extra Luggage Space",
         "Comfort Seats",
@@ -83,712 +85,960 @@ function FleetShowcase() {
     },
   ];
 
-  const filteredFleet = fleet.filter((v) => {
-    const matchesSearch = v.name
+  const categories = [
+    { label: "All Vehicles", value: "all" },
+    { label: "4x4 Safari", value: "4x4" },
+    { label: "Luxury", value: "luxury" },
+    { label: "Group Tours", value: "group" },
+  ];
+
+  const filteredFleet = fleet.filter((vehicle) => {
+    const searchText = search.toLowerCase();
+
+    const matchesSearch = [
+      vehicle.name,
+      vehicle.type,
+      vehicle.location,
+      vehicle.description,
+      ...vehicle.features,
+    ]
+      .join(" ")
       .toLowerCase()
-      .includes(search.toLowerCase());
+      .includes(searchText);
 
     const matchesFilter =
-      filter === "all" || v.category === filter;
+      filter === "all" || vehicle.categories.includes(filter);
 
     return matchesSearch && matchesFilter;
   });
 
   const getWhatsAppLink = (vehicle) => {
-    const message = `Hello, I want to book the ${vehicle.name} (${vehicle.type}) for $${vehicle.price} per day. Please assist me.`;
+    const message = `Hello Renlen Tours & Safaris, I am interested in booking the ${vehicle.name} (${vehicle.type}) at $${vehicle.price} per day. Kindly share availability and booking details.`;
 
-    return `https://wa.me/+254717554177?text=${encodeURIComponent(
-      message
-    )}`;
+    return `https://wa.me/254717554177?text=${encodeURIComponent(message)}`;
   };
 
+  const openVehicle = (vehicle) => {
+    setSelectedVehicle(vehicle);
+    setSelectedImage(0);
+  };
+
+  const closeVehicle = () => {
+    setSelectedVehicle(null);
+    setSelectedImage(0);
+  };
+
+  // Close modal with Escape key
+  useEffect(() => {
+    if (!selectedVehicle) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeVehicle();
+
+      if (event.key === "ArrowRight") {
+        setSelectedImage((current) =>
+          (current + 1) % selectedVehicle.gallery.length
+        );
+      }
+
+      if (event.key === "ArrowLeft") {
+        setSelectedImage((current) =>
+          (current - 1 + selectedVehicle.gallery.length) %
+          selectedVehicle.gallery.length
+        );
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [selectedVehicle]);
+
   return (
-    <div className="bg-white text-gray-900 overflow-hidden">
+    <main className="overflow-hidden bg-[#F7F7F2] text-[#17251D]">
 
-      {/* HERO */}
-      <section className="relative min-h-[75vh] flex items-center justify-center overflow-hidden">
+      {/* ==================================================
+          HERO
+      ================================================== */}
+      <section className="relative h-[65vh] min-h-[480px] overflow-hidden isolate bg-[#082d19]">
 
-        {/* background */}
-        <div className="absolute inset-0">
-          <img
-            src={image0}
-            alt="Safari Fleet"
-            className="w-full h-full object-cover"
-          />
+        <img
+          src={image0}
+          alt="Renlen Tours safari vehicle collection"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
 
-          <div className="absolute inset-0 bg-black/70"></div>
+        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06170E]/95 via-[#06170E]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06140C] via-transparent to-transparent" />
+
+        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-500/10 blur-[130px]" />
+        <div className="absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-yellow-500/10 blur-[130px]" />
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-32 lg:px-10">
+
+          <div className="max-w-3xl">
+
+            <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#D4AF37]/40 bg-black/30 px-5 py-3 backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.35em] text-[#E8D59B] sm:text-xs">
+                Renlen Tours & Safaris
+              </span>
+            </div>
+
+            <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
+              The Right Vehicle.
+              <span className="block text-[#D4AF37]">
+                The Perfect Safari.
+              </span>
+            </h1>
+
+            <div className="mt-7 h-[3px] w-20 bg-[#D4AF37]" />
+
+            <p className="mt-7 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
+              Discover our collection of safari-ready vehicles, from capable
+              4x4 Land Cruisers to spacious tour vans. Travel across Kenya
+              with comfort, confidence and flexibility.
+            </p>
+
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+
+              <a
+                href="https://wa.me/254717554177"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-3 rounded-full bg-[#D4AF37] px-8 py-4 text-sm font-bold text-[#102D1D] shadow-xl transition duration-300 hover:-translate-y-1 hover:bg-[#E8C65C]"
+              >
+                Book a Vehicle
+                <span className="text-lg">→</span>
+              </a>
+
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/5 px-8 py-4 text-sm font-semibold text-white backdrop-blur-md transition hover:border-[#D4AF37] hover:bg-white/10"
+              >
+                Contact Our Team
+              </Link>
+
+            </div>
+
+            <div className="mt-14 flex flex-wrap gap-8 border-t border-white/20 pt-7">
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/45">
+                  Fleet
+                </p>
+                <p className="mt-2 font-semibold text-white">
+                  Safari Jeeps & Vans
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/45">
+                  Location
+                </p>
+                <p className="mt-2 font-semibold text-white">
+                  Kenya
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/45">
+                  Reservations
+                </p>
+                <p className="mt-2 font-semibold text-white">
+                  Direct Booking
+                </p>
+              </div>
+
+            </div>
+          </div>
         </div>
 
-        {/* glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-yellow-500/10 blur-3xl rounded-full"></div>
+        <div className="absolute bottom-8 right-8 hidden text-[10px] uppercase tracking-[0.3em] text-white/50 md:block">
+          Explore Our Fleet
+        </div>
+      </section>
 
-        <div className="relative z-10 max-w-5xl mx-auto px-6 text-center text-white">
+      {/* ==================================================
+          SEARCH & FILTER
+      ================================================== */}
+      <section className="relative z-20 border-b border-gray-200 bg-white px-6 py-9 shadow-sm lg:px-10">
 
-          <p className="uppercase tracking-[6px] text-yellow-400 font-semibold mb-5">
-            Premium Safari Fleet
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 lg:flex-row lg:items-center">
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#A9872C]">
+              Find Your Ride
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-[#102D1D]">
+              Explore the Fleet
+            </h2>
+          </div>
+
+          <div className="flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:items-center">
+
+            <div className="relative w-full lg:w-[340px]">
+              <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400">
+                ⌕
+              </span>
+
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search vehicles, features or locations..."
+                aria-label="Search safari vehicles"
+                className="w-full rounded-full border border-gray-200 bg-[#F8F8F4] py-4 pl-12 pr-5 text-sm outline-none transition focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {categories.map((category) => (
+                <button
+                  key={category.value}
+                  type="button"
+                  onClick={() => setFilter(category.value)}
+                  className={`rounded-full px-5 py-3 text-xs font-bold transition duration-300 ${
+                    filter === category.value
+                      ? "bg-[#102D1D] text-[#D4AF37] shadow-lg"
+                      : "border border-gray-200 bg-white text-gray-600 hover:border-[#D4AF37] hover:text-[#102D1D]"
+                  }`}
+                >
+                  {category.label}
+                </button>
+              ))}
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================
+          FLEET COLLECTION
+      ================================================== */}
+      <section className="bg-[#F7F7F2] px-6 py-24 lg:px-10">
+
+        <div className="mx-auto max-w-7xl">
+
+          <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.35em] text-[#A9872C]">
+                Our Safari Collection
+              </p>
+
+              <h2 className="mt-5 text-4xl font-bold leading-tight text-[#102D1D] sm:text-5xl">
+                Vehicles for Every
+                <span className="block text-[#A9872C]">
+                  African Adventure
+                </span>
+              </h2>
+            </div>
+
+            <p className="max-w-md text-sm leading-8 text-gray-600">
+              Choose a vehicle that suits your journey, group size and safari
+              experience.
+            </p>
+          </div>
+
+          <div className="mb-8 flex items-center justify-between border-b border-gray-200 pb-5">
+            <p className="text-sm text-gray-500">
+              Showing{" "}
+              <span className="font-bold text-[#102D1D]">
+                {filteredFleet.length}
+              </span>{" "}
+              {filteredFleet.length === 1 ? "vehicle" : "vehicles"}
+            </p>
+
+            {(search || filter !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setFilter("all");
+                }}
+                className="text-xs font-bold text-[#A9872C] hover:text-[#102D1D]"
+              >
+                Clear Filters ×
+              </button>
+            )}
+          </div>
+
+          {filteredFleet.length === 0 ? (
+            <div className="rounded-3xl border border-gray-200 bg-white px-6 py-20 text-center">
+              <div className="text-5xl">🚙</div>
+              <h3 className="mt-5 text-2xl font-bold text-[#102D1D]">
+                No Vehicles Found
+              </h3>
+              <p className="mt-3 text-sm text-gray-500">
+                Try another search term or select a different category.
+              </p>
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setFilter("all");
+                }}
+                className="mt-7 rounded-full bg-[#102D1D] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1B4B30]"
+              >
+                View All Vehicles
+              </button>
+            </div>
+          ) : (
+
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+
+              {filteredFleet.map((vehicle) => (
+                <article
+                  key={vehicle.id}
+                  className="group overflow-hidden rounded-[24px] border border-gray-100 bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl"
+                >
+
+                  {/* Vehicle image */}
+                  <div className="relative h-[290px] overflow-hidden">
+
+                    <img
+                      src={vehicle.image}
+                      alt={vehicle.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-[1200ms] group-hover:scale-110"
+                    />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+
+                    <div className="absolute left-5 top-5 rounded-full border border-[#D4AF37]/40 bg-black/50 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-[#E8D59B] backdrop-blur-md">
+                      {vehicle.type}
+                    </div>
+
+                    <div className="absolute right-5 top-5 rounded-full bg-white/95 px-3 py-2 text-xs font-bold text-[#102D1D] shadow">
+                      ★ {vehicle.rating}
+                    </div>
+
+                    <div className="absolute bottom-5 left-6 right-6">
+                      <h3 className="text-2xl font-bold text-white">
+                        {vehicle.name}
+                      </h3>
+
+                      <p className="mt-2 text-xs text-white/70">
+                        📍 {vehicle.location}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Card content */}
+                  <div className="p-6">
+
+                    <div className="grid grid-cols-2 gap-3">
+
+                      <div className="rounded-xl bg-[#F5F6F1] p-4">
+                        <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                          Capacity
+                        </p>
+                        <p className="mt-2 font-bold text-[#102D1D]">
+                          {vehicle.seats}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-[#F5F6F1] p-4">
+                        <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                          Transmission
+                        </p>
+                        <p className="mt-2 font-bold text-[#102D1D]">
+                          {vehicle.transmission}
+                        </p>
+                      </div>
+
+                    </div>
+
+                    <p className="mt-6 min-h-[84px] text-sm leading-7 text-gray-600">
+                      {vehicle.description}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {vehicle.features.map((feature) => (
+                        <span
+                          key={feature}
+                          className="rounded-full border border-[#D4AF37]/20 bg-[#D4AF37]/5 px-3 py-2 text-[10px] font-medium text-[#81651E]"
+                        >
+                          ✓ {feature}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="my-6 border-t border-gray-100" />
+
+                    <div className="flex items-end justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                          Starting from
+                        </p>
+                        <p className="mt-1 text-3xl font-bold text-[#102D1D]">
+                          ${vehicle.price}
+                          <span className="ml-1 text-xs font-medium text-gray-500">
+                            / day
+                          </span>
+                        </p>
+                      </div>
+
+                      <span className="rounded-full bg-[#102D1D]/5 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#102D1D]">
+                        {vehicle.categories[0]}
+                      </span>
+                    </div>
+
+                    <div className="mt-7 grid grid-cols-2 gap-3">
+
+                      <button
+                        type="button"
+                        onClick={() => openVehicle(vehicle)}
+                        className="rounded-full border border-[#102D1D] px-4 py-3 text-xs font-bold text-[#102D1D] transition hover:bg-[#102D1D] hover:text-white"
+                      >
+                        View Details
+                      </button>
+
+                      <a
+                        href={getWhatsAppLink(vehicle)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full bg-[#D4AF37] px-3 py-3 text-center text-xs font-bold text-[#102D1D] transition hover:bg-[#E8C65C]"
+                      >
+                        Book Vehicle →
+                      </a>
+
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ==================================================
+          VEHICLE COMPARISON
+      ================================================== */}
+      <section className="bg-white px-6 py-24 lg:px-10">
+
+        <div className="mx-auto max-w-6xl">
+
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.35em] text-[#A9872C]">
+              Choose With Confidence
+            </p>
+
+            <h2 className="mt-5 text-4xl font-bold text-[#102D1D] sm:text-5xl">
+              Compare Our Fleet
+            </h2>
+
+            <p className="mt-5 text-sm leading-8 text-gray-600">
+              Find the right vehicle for your group, destination and safari
+              experience.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-[22px] border border-gray-200 shadow-sm">
+            <table className="w-full min-w-[650px] border-collapse text-left">
+
+              <thead className="bg-[#102D1D] text-white">
+                <tr>
+                  <th className="p-6 text-sm font-semibold">Vehicle Features</th>
+                  <th className="p-6 text-sm font-semibold">Safari Van</th>
+                  <th className="p-6 text-sm font-semibold text-[#E8D59B]">
+                    Land Cruiser
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="text-sm">
+                {[
+                  ["Passenger Capacity", "9–10 Seats", "7 Seats"],
+                  ["Terrain", "Regular Safari Routes", "Rugged 4x4 Terrain"],
+                  ["Best For", "Families & Groups", "Wildlife Safaris"],
+                  ["Photography", "Large Windows", "Safari Pop-up Roof"],
+                  ["Transmission", "Manual", "Automatic"],
+                  ["Fuel", "Diesel", "Diesel"],
+                ].map((row, index) => (
+                  <tr
+                    key={row[0]}
+                    className={index % 2 === 0 ? "bg-[#F7F7F2]" : "bg-white"}
+                  >
+                    {row.map((value, column) => (
+                      <td
+                        key={column}
+                        className={`border-b border-gray-100 p-6 ${
+                          column === 0
+                            ? "font-semibold text-[#102D1D]"
+                            : "text-gray-600"
+                        }`}
+                      >
+                        {value}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-5 text-center text-xs text-gray-400">
+            Vehicle availability and specifications should be confirmed when booking.
+          </p>
+        </div>
+      </section>
+
+      {/* ==================================================
+          WHY CHOOSE US
+      ================================================== */}
+      <section className="relative overflow-hidden bg-[#102D1D] px-6 py-24 text-white lg:px-10">
+
+        <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-emerald-400/10 blur-[130px]" />
+        <div className="absolute -bottom-40 -right-40 h-[500px] w-[500px] rounded-full bg-[#D4AF37]/10 blur-[130px]" />
+
+        <div className="relative mx-auto max-w-7xl">
+
+          <div className="mx-auto mb-16 max-w-3xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.35em] text-[#D4AF37]">
+              Why Choose Renlen
+            </p>
+
+            <h2 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl">
+              Trusted Safari Transport Experts
+            </h2>
+
+            <p className="mt-6 text-sm leading-8 text-white/65 sm:text-base">
+              We focus on reliable transport, comfortable vehicles and
+              personalised service to help make your Kenyan safari memorable.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+
+            {[
+              {
+                icon: "🚙",
+                title: "Modern Safari Fleet",
+                description:
+                  "Choose from safari-ready vehicles suited to different group sizes and travel needs.",
+              },
+              {
+                icon: "🦁",
+                title: "Safari Experience",
+                description:
+                  "Explore Kenya's iconic destinations with knowledgeable local safari professionals.",
+              },
+              {
+                icon: "✦",
+                title: "Personalised Service",
+                description:
+                  "Enjoy a straightforward booking experience and vehicle options suited to your plans.",
+              },
+            ].map((item, index) => (
+              <article
+                key={index}
+                className="group rounded-[22px] border border-white/10 bg-white/[0.04] p-9 transition duration-500 hover:-translate-y-2 hover:border-[#D4AF37]/50 hover:bg-white/[0.08]"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-3xl transition group-hover:bg-[#D4AF37]">
+                  {item.icon}
+                </div>
+
+                <h3 className="mt-7 text-xl font-bold">
+                  {item.title}
+                </h3>
+
+                <p className="mt-4 text-sm leading-8 text-white/60">
+                  {item.description}
+                </p>
+              </article>
+            ))}
+
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================
+          BOOKING CTA
+      ================================================== */}
+      <section className="relative overflow-hidden bg-[#07140D] px-6 py-24 text-center text-white">
+
+        <div className="absolute inset-0 opacity-20">
+          <img
+            src={image0}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div className="absolute inset-0 bg-[#07140D]/85" />
+        <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-[#D4AF37]/10 blur-[120px]" />
+
+        <div className="relative mx-auto max-w-4xl">
+
+          <p className="text-xs font-bold uppercase tracking-[0.35em] text-[#D4AF37]">
+            Your Journey Starts Here
           </p>
 
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold leading-tight mb-6">
-            Luxury Safari Vehicles For Every Adventure
-          </h1>
+          <h2 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl md:text-6xl">
+            Ready for Your Next
+            <span className="block text-[#D4AF37]">
+              Safari Adventure?
+            </span>
+          </h2>
 
-          <p className="text-gray-300 text-lg md:text-xl leading-8 max-w-3xl mx-auto mb-10">
-            Explore Kenya’s breathtaking wildlife destinations with our modern,
-            reliable, and fully equipped safari vehicles designed for comfort,
-            safety, and unforgettable journeys.
+          <p className="mx-auto mt-6 max-w-2xl text-sm leading-8 text-white/65 sm:text-base">
+            Choose your preferred vehicle and let Renlen Tours & Safaris help
+            you plan your next journey across Kenya.
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
 
             <a
-              href="https://wa.me/+254717554177"
+              href="https://wa.me/254717554177"
               target="_blank"
               rel="noreferrer"
-              className="bg-yellow-500 hover:bg-yellow-400 text-black px-8 py-4 rounded-2xl font-bold transition shadow-xl"
+              className="rounded-full bg-[#D4AF37] px-9 py-4 text-sm font-bold text-[#102D1D] transition hover:-translate-y-1 hover:bg-[#E8C65C]"
             >
-              Book Safari Vehicle
+              Start Booking →
             </a>
 
             <Link
               to="/contact"
-              className="border border-white/40 hover:bg-white hover:text-black px-8 py-4 rounded-2xl transition"
+              className="rounded-full border border-white/40 px-9 py-4 text-sm font-semibold text-white transition hover:border-[#D4AF37] hover:bg-white/10"
             >
               Contact Us
             </Link>
 
           </div>
-
         </div>
       </section>
 
-      {/* FILTERS */}
-      <section className="py-14 px-4 sm:px-6 md:px-8 bg-gray-50 border-b">
-
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 justify-between items-center">
-
-          {/* search */}
-          <div className="w-full lg:w-[350px]">
-            <input
-              type="text"
-              placeholder="Search safari vehicles..."
-              className="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-500 bg-white shadow-sm"
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          {/* filters */}
-          <div className="flex flex-wrap gap-3 justify-center">
-
-            {["all", "4x4", "luxury", "group"].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setFilter(cat)}
-                className={`px-6 py-3 rounded-full font-semibold transition duration-300 ${
-                  filter === cat
-                    ? "bg-yellow-500 text-black shadow-lg"
-                    : "bg-white border border-gray-200 hover:border-yellow-500"
-                }`}
-              >
-                {cat.toUpperCase()}
-              </button>
-            ))}
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* VEHICLE GRID */}
-      <section className="py-24 px-4 sm:px-6 md:px-8">
-
-        <div className="max-w-7xl mx-auto">
-
-          <div className="text-center mb-16">
-
-            <p className="uppercase tracking-[6px] text-yellow-500 font-semibold mb-4">
-              Safari Collection
-            </p>
-
-            <h2 className="text-4xl md:text-5xl font-bold mb-5">
-              Explore Our Premium Fleet
-            </h2>
-
-            <p className="text-gray-600 text-lg max-w-3xl mx-auto leading-8">
-              From luxury Land Cruisers to group safari vans, we provide the
-              perfect vehicle for every safari experience across Kenya.
-            </p>
-
-          </div>
-
-          {filteredFleet.length === 0 ? (
-            <div className="text-center py-20">
-              <h3 className="text-2xl font-bold text-gray-700 mb-3">
-                No Vehicles Found
-              </h3>
-
-              <p className="text-gray-500">
-                Try another search or filter option.
-              </p>
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
-
-              {filteredFleet.map((item, index) => (
-                <div
-                  key={index}
-                  className="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
-                >
-
-                  {/* image */}
-                  <div className="relative overflow-hidden h-80">
-
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-
-                    <div className="absolute top-4 left-4 bg-yellow-500 text-black text-xs font-bold px-3 py-1 rounded-full">
-                      {item.category.toUpperCase()}
-                    </div>
-
-                    <div className="absolute top-4 right-4 bg-black/70 text-white text-xs px-3 py-1 rounded-full">
-                      ⭐ {item.rating}
-                    </div>
-
-                    <div className="absolute bottom-5 left-5 text-white">
-                      <h3 className="text-2xl font-bold">
-                        {item.name}
-                      </h3>
-
-                      <p className="text-sm text-gray-200">
-                        {item.type}
-                      </p>
-                    </div>
-
-                  </div>
-
-                  {/* content */}
-                  <div className="p-6">
-
-                    <div className="grid grid-cols-2 gap-4 mb-5">
-
-                      <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="text-sm text-gray-500 mb-1">
-                          Seats
-                        </p>
-
-                        <h4 className="font-bold">
-                          {item.seats}
-                        </h4>
-                      </div>
-
-                      <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="text-sm text-gray-500 mb-1">
-                          Transmission
-                        </p>
-
-                        <h4 className="font-bold">
-                          {item.transmission}
-                        </h4>
-                      </div>
-
-                    </div>
-
-                    <p className="text-gray-600 leading-7 mb-6">
-                      {item.description}
-                    </p>
-
-                    {/* features */}
-                    <div className="flex flex-wrap gap-2 mb-6">
-
-                      {item.features.map((feature, i) => (
-                        <span
-                          key={i}
-                          className="text-xs bg-yellow-50 text-yellow-700 border border-yellow-100 px-3 py-1 rounded-full"
-                        >
-                          {feature}
-                        </span>
-                      ))}
-
-                    </div>
-
-                    {/* footer */}
-                    <div className="flex items-center justify-between mb-6">
-
-                      <div>
-                        <p className="text-sm text-gray-500">
-                          Starting From
-                        </p>
-
-                        <h3 className="text-3xl font-bold text-yellow-600">
-                          ${item.price}
-                          <span className="text-sm text-gray-500">
-                            {" "}
-                            / day
-                          </span>
-                        </h3>
-                      </div>
-
-                    </div>
-
-                    {/* buttons */}
-                    <div className="flex flex-col gap-3">
-
-                      <button
-                        onClick={() => setSelectedVehicle(item)}
-                        className="w-full bg-black hover:bg-yellow-500 hover:text-black text-white py-3 rounded-xl font-semibold transition"
-                      >
-                        Explore Vehicle
-                      </button>
-
-                      <a
-                        href={getWhatsAppLink(item)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full bg-green-600 hover:bg-green-700 text-white text-center py-3 rounded-xl font-semibold transition"
-                      >
-                        Book on WhatsApp
-                      </a>
-
-                    </div>
-
-                  </div>
-                </div>
-              ))}
-
-            </div>
-          )}
-
-        </div>
-      </section>
-
-      {/* VEHICLE COMPARISON */}
-
-<section className="py-24 bg-gray-50">
-
-<div className="max-w-6xl mx-auto px-6">
-
-<h2 className="text-4xl font-bold text-center mb-14">
-Compare Our Safari Vehicles
-</h2>
-
-<div className="overflow-x-auto bg-white rounded-3xl shadow-lg">
-
-<table className="w-full">
-
-<thead className="bg-emerald-500 text-white">
-
-<tr>
-
-<th className="p-5">Feature</th>
-<th>Safari Van</th>
-<th>Land Cruiser</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr className="border-b">
-<td className="p-5">Seats</td>
-<td>8–10</td>
-<td>6–7</td>
-</tr>
-
-<tr className="border-b">
-<td className="p-5">4x4 Capability</td>
-<td>Moderate</td>
-<td>Full</td>
-</tr>
-
-<tr className="border-b">
-<td className="p-5">Best For</td>
-<td>Families & Groups</td>
-<td>Wildlife Safaris</td>
-</tr>
-
-<tr>
-<td className="p-5">Photography</td>
-<td>Good</td>
-<td>Excellent</td>
-</tr>
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</section>
-
-      {/* WHY CHOOSE US */}
-     <section className="relative py-28 px-4 sm:px-6 md:px-10 overflow-hidden bg-gradient-to-b from-white via-gray-50 to-white">
-
-  {/* Background Glow */}
-  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-yellow-400/10 blur-[140px] rounded-full"></div>
-  <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-yellow-300/10 blur-[120px] rounded-full"></div>
-
-  <div className="relative max-w-7xl mx-auto text-center">
-
-    {/* Title */}
-    <p className="uppercase tracking-[8px] text-yellow-500 font-semibold mb-5">
-      Why Choose Us
-    </p>
-
-    <h2 className="text-4xl md:text-6xl font-extrabold mb-6">
-      Trusted Safari Transport Experts
-    </h2>
-
-    <p className="text-gray-600 max-w-3xl mx-auto text-lg leading-8 mb-20">
-      We deliver unforgettable safari experiences through professional drivers,
-      modern 4x4 vehicles, and deep knowledge of Kenya’s most iconic wildlife destinations.
-    </p>
-
-    {/* Cards */}
-    <div className="grid md:grid-cols-3 gap-10">
-
-      {/* CARD 1 */}
-      <div className="group relative p-10 rounded-3xl bg-white/70 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition duration-500 overflow-hidden">
-
-        <div className="absolute inset-0 bg-gradient-to-br from-yellow-100/40 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
-
-        <div className="relative z-10">
-
-          <div className="text-6xl mb-6 group-hover:scale-110 transition duration-300">
-            🚙
-          </div>
-
-          <h3 className="text-2xl font-bold mb-4">
-            Modern Safari Fleet
-          </h3>
-
-          <p className="text-gray-600 leading-8">
-            Clean, powerful 4x4 safari vehicles designed for comfort,
-            safety, and off-road adventure across Kenya’s national parks.
-          </p>
-
-        </div>
-      </div>
-
-      {/* CARD 2 */}
-      <div className="group relative p-10 rounded-3xl bg-white/70 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition duration-500 overflow-hidden">
-
-        <div className="absolute inset-0 bg-gradient-to-br from-yellow-100/40 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
-
-        <div className="relative z-10">
-
-          <div className="text-6xl mb-6 group-hover:scale-110 transition duration-300">
-            🦁
-          </div>
-
-          <h3 className="text-2xl font-bold mb-4">
-            Local Safari Experts
-          </h3>
-
-          <p className="text-gray-600 leading-8">
-            Experienced guides with deep knowledge of wildlife behavior,
-            migration routes, and hidden game-viewing spots.
-          </p>
-
-        </div>
-      </div>
-
-      {/* CARD 3 */}
-      <div className="group relative p-10 rounded-3xl bg-white/70 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition duration-500 overflow-hidden">
-
-        <div className="absolute inset-0 bg-gradient-to-br from-yellow-100/40 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
-
-        <div className="relative z-10">
-
-          <div className="text-6xl mb-6 group-hover:scale-110 transition duration-300">
-            ⭐
-          </div>
-
-          <h3 className="text-2xl font-bold mb-4">
-            Premium Experience
-          </h3>
-
-          <p className="text-gray-600 leading-8">
-            Smooth booking process, reliable service, and unforgettable safari
-            journeys tailored to your travel style and budget.
-          </p>
-
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-      {/* CTA */}
-      <section className="relative py-24 px-6 bg-black text-white text-center overflow-hidden">
-
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,215,0,0.15),transparent_60%)]"></div>
-
-        <div className="relative max-w-4xl mx-auto">
-
-          <h2 className="text-4xl md:text-6xl font-bold mb-6">
-            Ready For Your Next Safari?
-          </h2>
-
-          <p className="text-gray-300 text-lg leading-8 mb-10">
-            Book your safari vehicle today and experience Kenya’s wildlife in
-            comfort, safety, and style.
-          </p>
-
-          <a
-            href="https://wa.me/+254717554177"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-block bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-10 py-4 rounded-2xl transition shadow-lg"
-          >
-            Start Booking
-          </a>
-
-        </div>
-      </section>
-
-
-
-      
-
-      {/* MODAL */}
+      {/* ==================================================
+          VEHICLE DETAILS MODAL
+      ================================================== */}
       {selectedVehicle && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+          onClick={closeVehicle}
+          role="presentation"
+        >
+          <div
+            className="relative max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-[24px] bg-white shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedVehicle.name} details`}
+          >
 
-          <div className="bg-white max-w-5xl w-full rounded-3xl overflow-hidden relative animate-fadeIn max-h-[95vh] overflow-y-auto">
-
-            {/* close */}
             <button
-              onClick={() => setSelectedVehicle(null)}
-              className="absolute top-5 right-5 z-20 bg-black text-white w-10 h-10 rounded-full"
+              type="button"
+              onClick={closeVehicle}
+              aria-label="Close vehicle details"
+              className="absolute right-4 top-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-xl text-white transition hover:bg-[#D4AF37] hover:text-black"
             >
-              ✕
+              ×
             </button>
 
             <div className="grid lg:grid-cols-2">
 
-              {/* image */}
-              <div className="h-full">
-                <img
-                  src={selectedVehicle.image}
-                  alt={selectedVehicle.name}
-                  className="w-full h-full object-cover lg:min-h-[600px]"
-                />
+              {/* Gallery */}
+              <div className="bg-[#07140D]">
+
+                <div className="relative h-[300px] sm:h-[420px] lg:h-full lg:min-h-[650px]">
+
+                  <img
+                    src={selectedVehicle.gallery[selectedImage]}
+                    alt={selectedVehicle.name}
+                    className="h-full w-full object-cover"
+                  />
+
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                    <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#E8D59B]">
+                      Vehicle Gallery
+                    </p>
+                    <h3 className="mt-2 text-2xl font-bold text-white">
+                      {selectedVehicle.name}
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Previous vehicle image"
+                    onClick={() =>
+                      setSelectedImage((current) =>
+                        (current - 1 + selectedVehicle.gallery.length) %
+                        selectedVehicle.gallery.length
+                      )
+                    }
+                    className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-[#D4AF37] hover:text-black"
+                  >
+                    ‹
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Next vehicle image"
+                    onClick={() =>
+                      setSelectedImage((current) =>
+                        (current + 1) % selectedVehicle.gallery.length
+                      )
+                    }
+                    className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-[#D4AF37] hover:text-black"
+                  >
+                    ›
+                  </button>
+                </div>
+
+                <div className="flex gap-3 overflow-x-auto bg-[#07140D] p-4">
+                  {selectedVehicle.gallery.map((image, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setSelectedImage(index)}
+                      aria-label={`View vehicle image ${index + 1}`}
+                      className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                        selectedImage === index
+                          ? "border-[#D4AF37]"
+                          : "border-transparent opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* content */}
-              <div className="p-8 md:p-10">
+              {/* Details */}
+              <div className="p-6 sm:p-9 lg:p-10">
 
-                <p className="uppercase tracking-[4px] text-yellow-500 font-semibold mb-3">
-                  Premium Safari Vehicle
+                <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#A9872C]">
+                  Renlen Safari Fleet
                 </p>
 
-                <h2 className="text-4xl font-bold mb-5">
+                <h2 className="mt-4 text-3xl font-bold text-[#102D1D] sm:text-4xl">
                   {selectedVehicle.name}
                 </h2>
 
-                <p className="text-gray-600 leading-8 mb-8">
+                <p className="mt-2 text-sm text-gray-500">
+                  {selectedVehicle.type}
+                </p>
+
+                <div className="mt-6 flex items-center gap-3">
+                  <span className="text-lg tracking-widest text-[#D4AF37]">
+                    ★★★★★
+                  </span>
+                  <span className="text-sm font-bold text-[#102D1D]">
+                    {selectedVehicle.rating}
+                  </span>
+                </div>
+
+                <p className="mt-7 text-sm leading-8 text-gray-600">
                   {selectedVehicle.description}
                 </p>
 
-                <div className="grid grid-cols-2 gap-5 mb-8">
+                <div className="mt-8 grid grid-cols-2 gap-3">
 
-                  <div className="bg-gray-100 rounded-2xl p-5">
-                    <p className="text-gray-500 text-sm mb-1">
-                      Seats
-                    </p>
-
-                    <h3 className="font-bold text-lg">
-                      {selectedVehicle.seats}
-                    </h3>
-                  </div>
-
-                  <div className="bg-gray-100 rounded-2xl p-5">
-                    <p className="text-gray-500 text-sm mb-1">
-                      Price
-                    </p>
-
-                    <h3 className="font-bold text-lg text-yellow-600">
-                      ${selectedVehicle.price}/day
-                    </h3>
-                  </div>
-
-                  <div className="bg-gray-100 rounded-2xl p-5">
-                    <p className="text-gray-500 text-sm mb-1">
-                      Fuel
-                    </p>
-
-                    <h3 className="font-bold text-lg">
-                      {selectedVehicle.fuel}
-                    </h3>
-                  </div>
-
-                  <div className="bg-gray-100 rounded-2xl p-5">
-                    <p className="text-gray-500 text-sm mb-1">
-                      Location
-                    </p>
-
-                    <h3 className="font-bold text-lg">
-                      {selectedVehicle.location}
-                    </h3>
-                  </div>
+                  {[
+                    ["Passenger Capacity", selectedVehicle.seats],
+                    ["Transmission", selectedVehicle.transmission],
+                    ["Fuel Type", selectedVehicle.fuel],
+                    ["Location", selectedVehicle.location],
+                  ].map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="rounded-xl bg-[#F5F6F1] p-4"
+                    >
+                      <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                        {label}
+                      </p>
+                      <p className="mt-2 break-words text-sm font-bold text-[#102D1D]">
+                        {value}
+                      </p>
+                    </div>
+                  ))}
 
                 </div>
 
-                <div className="mb-8">
-
-                  <h3 className="text-xl font-bold mb-4">
-                    Included Features
+                <div className="mt-8">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-[#102D1D]">
+                    Vehicle Features
                   </h3>
 
-                  <div className="flex flex-wrap gap-3">
-
-                    {selectedVehicle.features.map((f, i) => (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {selectedVehicle.features.map((feature) => (
                       <span
-                        key={i}
-                        className="bg-yellow-50 text-yellow-700 border border-yellow-100 px-4 py-2 rounded-full text-sm"
+                        key={feature}
+                        className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-2 text-xs font-medium text-[#81651E]"
                       >
-                        {f}
+                        ✓ {feature}
                       </span>
                     ))}
-
                   </div>
-
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4">
+                <div className="mt-9 border-t border-gray-100 pt-7">
+                  <p className="text-xs uppercase tracking-widest text-gray-500">
+                    Starting from
+                  </p>
+
+                  <p className="mt-2 text-4xl font-bold text-[#102D1D]">
+                    ${selectedVehicle.price}
+                    <span className="ml-2 text-sm font-medium text-gray-500">
+                      / day
+                    </span>
+                  </p>
+                </div>
+
+                <div className="mt-8 flex flex-col gap-3">
 
                   <a
                     href={getWhatsAppLink(selectedVehicle)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-4 rounded-xl font-bold transition"
+                    className="rounded-full bg-[#1B8B50] px-6 py-4 text-center text-sm font-bold text-white transition hover:bg-[#126D3D]"
                   >
-                    Book on WhatsApp
+                    Book This Vehicle on WhatsApp →
                   </a>
 
                   <button
-                    onClick={() => setSelectedVehicle(null)}
-                    className="flex-1 border border-gray-300 hover:bg-gray-100 py-4 rounded-xl font-semibold transition"
+                    type="button"
+                    onClick={closeVehicle}
+                    className="rounded-full border border-gray-200 px-6 py-4 text-sm font-semibold text-gray-600 transition hover:bg-gray-100"
                   >
-                    Close
+                    Close Details
                   </button>
 
                 </div>
-
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* FOOTER */}
-  {/* FOOTER */}
-  <footer className="relative overflow-hidden bg-black text-white py-16">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-  
-      {/* Brand */}
-      <div>
-        <h2 className="text-3xl font-bold text-yellow-500 mb-2">
-          Renlen Tours and safaris
-        </h2>
-  
-        <p className="text-xs text-gray-500 mb-1">
-          Website designed & developed by Dennis Musa
-        </p>
-  
-        <p className="text-gray-400 leading-8 mb-3">
-          Professional safari vehicle hire services in kajiado ,kenya. Safe, comfortable, and unforgettable safari experiences.
-        </p>
-  
-        <a
-          href="https://dennismusa.netlify.app/"
-          target="_blank"
-          rel="noreferrer"
-          className="text-yellow-500 hover:underline text-sm font-semibold"
-        >
-          View Developer Portfolio
-        </a>
-      </div>
-  
-      {/* Links */}
-      <div>
-        <h3 className="text-xl font-bold mb-5">Quick Links</h3>
-  
-        <ul className="space-y-4 text-gray-400">
-          <li>
-            <Link to="/" className="hover:text-yellow-500 transition">
-              Home
-            </Link>
-          </li>
-  
-          <li>
-            <Link to="/vehicles" className="hover:text-yellow-500 transition">
-              Fleet
-            </Link>
-          </li>
-  
-          <li>
-            <Link to="/gallery" className="hover:text-yellow-500 transition">
-              Gallery
-            </Link>
-          </li>
-  
-          <li>
-            <Link to="/contact" className="hover:text-yellow-500 transition">
-              Contact
-            </Link>
-          </li>
-        </ul>
-      </div>
-  
-      {/* Services */}
-      <div>
-        <h3 className="text-xl font-bold mb-5">Services</h3>
-  
-        <ul className="space-y-4 text-gray-400">
-          <li>Safari Vehicle Hire</li>
-          <li>Airport Transfers</li>
-          <li>Group Tours</li>
-          <li>Private Safari Trips</li>
-        </ul>
-      </div>
-  
-      {/* Contact */}
-      <div>
-        <h3 className="text-xl font-bold mb-5">Contact Info</h3>
-  
-        <ul className="space-y-4 text-gray-400">
-          <li>📍 Kajiado, Kenya</li>
-          <li>📞 +254717554177</li>
-          <li>✉ renlentours@gmail.com</li>
-        </ul>
-  
-        <a
-          href="https://wa.me/+254717554177"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-block mt-6 bg-green-500 hover:bg-green-600 text-black font-bold px-6 py-3 rounded-lg transition"
-        >
-          WhatsApp Booking
-        </a>
-      </div>
-    </div>
-  
-    {/* Bottom */}
-    <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
-      © 2026 Renlen Tours and safaris . All Rights Reserved.
-    </div>
-  </footer>
+      {/* ==================================================
+          FOOTER
+      ================================================== */}
+      <footer className="relative overflow-hidden bg-[#050D08] px-6 pb-8 pt-16 text-white lg:px-10">
 
-    </div>
+        <div className="mx-auto grid max-w-7xl gap-12 sm:grid-cols-2 lg:grid-cols-4">
+
+          {/* Brand */}
+          <div>
+            <h2 className="text-2xl font-bold tracking-wide text-[#D4AF37]">
+              Renlen Tours & Safaris
+            </h2>
+
+            <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-white/40">
+              Safari Experiences in Kenya
+            </p>
+
+            <p className="mt-6 text-sm leading-8 text-white/55">
+              Professional safari vehicle hire services in Kajiado, Kenya.
+              Comfortable vehicles and personalised travel experiences for
+              your next adventure.
+            </p>
+
+            <a
+              href="https://dennismusa.netlify.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-block text-xs font-semibold text-[#D4AF37] transition hover:text-white"
+            >
+              Website by Dennis Musa →
+            </a>
+          </div>
+
+          {/* Links */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em]">
+              Quick Links
+            </h3>
+
+            <ul className="mt-7 space-y-4 text-sm text-white/55">
+              <li>
+                <Link to="/" className="transition hover:text-[#D4AF37]">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link to="/vehicles" className="transition hover:text-[#D4AF37]">
+                  Fleet
+                </Link>
+              </li>
+              <li>
+                <Link to="/gallery" className="transition hover:text-[#D4AF37]">
+                  Gallery
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="transition hover:text-[#D4AF37]">
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Services */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em]">
+              Our Services
+            </h3>
+
+            <ul className="mt-7 space-y-4 text-sm text-white/55">
+              <li>Safari Vehicle Hire</li>
+              <li>Airport Transfers</li>
+              <li>Group Tours</li>
+              <li>Private Safari Trips</li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em]">
+              Contact Information
+            </h3>
+
+            <ul className="mt-7 space-y-4 text-sm leading-7 text-white/55">
+              <li>📍 Kajiado, Kenya</li>
+              <li>
+                <a href="tel:+254717554177" className="transition hover:text-[#D4AF37]">
+                  📞 +254 717 554 177
+                </a>
+              </li>
+              <li>
+                <a href="mailto:renlentours@gmail.com" className="transition hover:text-[#D4AF37]">
+                  ✉ renlentours@gmail.com
+                </a>
+              </li>
+            </ul>
+
+            <a
+              href="https://wa.me/254717554177"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#D4AF37] px-6 py-3 text-xs font-bold text-[#102D1D] transition hover:bg-[#E8C65C]"
+            >
+              WhatsApp Booking →
+            </a>
+          </div>
+
+        </div>
+
+        <div className="mx-auto mt-16 max-w-7xl border-t border-white/10 pt-7 text-center">
+          <p className="text-xs leading-6 text-white/40">
+            © {new Date().getFullYear()} Renlen Tours & Safaris. All Rights Reserved.
+          </p>
+        </div>
+      </footer>
+
+    </main>
   );
 }
 
