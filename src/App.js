@@ -11,6 +11,7 @@ import Vehicles from "./components/Vehicles";
 import Destinations from "./components/Destinations";
 import Gallery from "./components/Gallery";
 import Contact from "./components/Contact";
+import About from "./components/About";
 import Aberdare from "./destination/Aberdare";
 import Amboseli from "./destination/Amboseli";
 import Nairobipark from "./destination/Nairobipark";
@@ -49,6 +50,7 @@ function App() {
             <Route path="/:lang/gallery" element={<Gallery />} />
             <Route path="/:lang/contact" element={<Contact />} />
             <Route path="/:lang/packages" element={<Packages />} />
+            <Route path="/:lang/about" element={<About />} />
 
             {/* BACKWARD COMPATIBILITY (optional) */}
              <Route path="/home" element={<Navigate to="/en/home" />} />
@@ -58,6 +60,7 @@ function App() {
             <Route path="/gallery" element={<Navigate to="/en/gallery" />} />
             <Route path="/contact" element={<Navigate to="/en/contact" />} />
             <Route path="/packages" element={<Navigate to="/en/packages" />} />
+            <Route path="/about" element={<About />} />
              <Route path="/aberdare" element={<Aberdare />} />
    <Route path="/amboseli" element={<Amboseli />} />
    <Route path="/nairobipark" element={<Nairobipark />} />

@@ -242,121 +242,141 @@ function Home() {
       {/* =====================================================
           HERO SECTION
       ===================================================== */}
-      <section
-        id="home"
-        className="relative h-[65vh] min-h-[480px] overflow-hidden isolate bg-[#082d19]">
-        {/* Background images */}
-        {heroImages.map((image, index) => (
-          <div
-            key={index}
-            className={`absolute inset-0 transition-opacity duration-[1800ms] ${
-              heroIndex === index ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <img
-              src={image}
-              alt="African safari landscape"
-              className="h-full w-full object-cover"
-            />
-          </div>
-        ))}
+      
+<section
+  id="home"
+  className="relative isolate h-[68vh] min-h-[480px] max-h-[600px] overflow-hidden bg-[#06170E]"
+>
+  {/* BACKGROUND IMAGE SLIDER */}
+  {heroImages.map((image, index) => (
+    <div
+      key={index}
+      className={`absolute inset-0 transition-all duration-[2000ms] ease-in-out ${
+        heroIndex === index
+          ? "scale-100 opacity-100"
+          : "scale-105 opacity-0"
+      }`}
+    >
+      <img
+        src={image}
+        alt="African safari landscape"
+        className="h-full w-full object-cover"
+      />
+    </div>
+  ))}
 
-        {/* Image overlays */}
-        <div className="absolute inset-0 bg-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06170E]/95 via-[#06170E]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06140C] via-transparent to-black/10" />
+  {/* CINEMATIC OVERLAYS */}
+  <div className="absolute inset-0 bg-black/25" />
+  <div className="absolute inset-0 bg-gradient-to-r from-[#04170D]/95 via-[#061B10]/75 to-[#061B10]/15" />
+  <div className="absolute inset-0 bg-gradient-to-t from-[#04150C] via-transparent to-black/25" />
 
-        {/* Decorative glow */}
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
-        <div className="absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-yellow-500/10 blur-[120px]" />
+  {/* DECORATIVE LIGHT EFFECTS */}
+  <div className="absolute -left-40 top-1/4 h-[350px] w-[350px] rounded-full bg-emerald-500/10 blur-[110px]" />
+  <div className="absolute -bottom-40 right-0 h-[350px] w-[350px] rounded-full bg-[#D4AF37]/10 blur-[110px]" />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-28 pt-36 lg:px-10">
-          <div className="max-w-3xl">
+  {/* HERO CONTENT */}
+  <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-6 py-12 lg:px-10">
+    <div className="max-w-3xl">
 
-            <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#D4AF37]/40 bg-black/25 px-5 py-3 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#E8D59B] sm:text-xs">
-                Renlen Tours & Safaris
-              </span>
-            </div>
+      {/* BRAND LABEL */}
+      <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[#D4AF37]/40 bg-black/30 px-4 py-2 shadow-lg backdrop-blur-xl">
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4AF37] opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#D4AF37]" />
+        </span>
 
-            <h1 className="max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-              {t("heroTitle")}
-            </h1>
+        <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#F4D77B] sm:text-[10px]">
+          Renlen Tours & Safaris
+        </span>
 
-            <div className="mt-7 h-[3px] w-20 bg-[#D4AF37]" />
+        <span className="h-3 w-px bg-white/20" />
 
-            <p className="mt-7 max-w-xl text-base leading-8 text-white/75 sm:text-lg">
-              {t("heroDesc")}
-            </p>
+        <span className="text-[9px] uppercase tracking-widest text-white/70">
+          Kenya
+        </span>
+      </div>
 
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <Link
-                to="/packages"
-                className="inline-flex items-center justify-center gap-3 rounded-full bg-[#D4AF37] px-8 py-4 text-sm font-bold text-[#17251D] shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1 hover:bg-[#E8C65C]"
-              >
-                {t("explorePackages") || "Explore Safaris"}
-                <span className="text-lg">→</span>
-              </Link>
+      {/* MAIN HEADING */}
+      <h1 className="max-w-3xl text-2xl font-bold leading-[1.2] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-5xl">
+        {t("heroTitle")}
+      </h1>
 
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center rounded-full border border-white/50 bg-white/5 px-8 py-4 text-sm font-semibold text-white backdrop-blur-md transition duration-300 hover:border-[#D4AF37] hover:bg-white/10"
-              >
-                {t("contactUs") || "Plan Your Journey"}
-              </Link>
-            </div>
+      {/* GOLD ACCENT */}
+      <div className="mt-5 flex items-center gap-3">
+        <span className="h-[3px] w-12 rounded-full bg-[#D4AF37]" />
+        <span className="h-[3px] w-4 rounded-full bg-[#D4AF37]/40" />
+        <span className="h-[3px] w-2 rounded-full bg-[#D4AF37]/20" />
+      </div>
 
-            <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/20 pt-7">
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-white/50">
-                  {t("destinationLabel") || "Destinations"}
-                </p>
-                <p className="mt-1 font-semibold text-white">
-                  Kenya & East Africa
-                </p>
-              </div>
+      {/* DESCRIPTION */}
+      <p className="mt-5 max-w-xl text-xs leading-6 text-white/80 sm:text-sm md:text-base">
+        {t("heroDesc")}
+      </p>
 
-              <div className="hidden h-9 w-px bg-white/20 sm:block" />
-
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-white/50">
-                  {t("experienceLabel") || "Experience"}
-                </p>
-                <p className="mt-1 font-semibold text-white">
-                  {t("tailoredSafaris")}
-                </p>
-              </div>
-            </div>
-          </div>
+      
+      {/* EXPERIENCE DETAILS */}
+      <div className="mt-8 grid max-w-xl grid-cols-2 gap-5 border-t border-white/20 pt-5 sm:flex sm:items-center sm:gap-8">
+        <div>
+          <p className="mb-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] sm:text-[9px]">
+            {t("destinationLabel") || "Destinations"}
+          </p>
+          <p className="text-[11px] font-semibold text-white sm:text-xs">
+            Kenya & East Africa
+          </p>
         </div>
 
-        {/* Slider controls */}
-        <div className="absolute bottom-9 right-6 z-20 flex items-center gap-3 sm:right-10">
-          <span className="mr-2 text-xs tracking-widest text-white/60">
-            0{heroIndex + 1} / 0{heroImages.length}
-          </span>
+        <div className="hidden h-8 w-px bg-white/20 sm:block" />
 
-          {heroImages.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={`Show hero image ${index + 1}`}
-              onClick={() => setHeroIndex(index)}
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                heroIndex === index
-                  ? "w-10 bg-[#D4AF37]"
-                  : "w-5 bg-white/40 hover:bg-white"
-              }`}
-            />
-          ))}
+        <div>
+          <p className="mb-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] sm:text-[9px]">
+            {t("experienceLabel") || "Experience"}
+          </p>
+          <p className="text-[11px] font-semibold text-white sm:text-xs">
+            {t("tailoredSafaris")}
+          </p>
         </div>
+      </div>
+    </div>
+  </div>
 
-        {/* Bottom label */}
-        <div className="absolute bottom-9 left-6 z-20 hidden text-[10px] uppercase tracking-[0.3em] text-white/50 md:block lg:left-10">
-          Discover the beauty of Africa
-        </div>
-      </section>
+  {/* SLIDER CONTROLS */}
+  <div className="absolute bottom-6 right-6 z-20 flex items-center gap-3 sm:right-10">
+    <span className="font-mono text-[10px] tracking-widest text-white/70">
+      0{heroIndex + 1}
+      <span className="mx-2 text-[#D4AF37]">/</span>
+      0{heroImages.length}
+    </span>
+
+    <div className="flex items-center gap-2">
+      {heroImages.map((_, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-label={`Show hero image ${index + 1}`}
+          aria-pressed={heroIndex === index}
+          onClick={() => setHeroIndex(index)}
+          className={`h-1.5 rounded-full transition-all duration-500 ${
+            heroIndex === index
+              ? "w-9 bg-[#D4AF37]"
+              : "w-4 bg-white/40 hover:bg-white"
+          }`}
+        />
+      ))}
+    </div>
+  </div>
+
+  {/* BOTTOM LEFT LABEL */}
+  <div className="absolute bottom-6 left-6 z-20 hidden items-center gap-3 md:flex lg:left-10">
+    <span className="h-px w-8 bg-[#D4AF37]" />
+    <span className="text-[9px] font-medium uppercase tracking-[0.25em] text-white/65">
+      Discover the beauty of Africa
+    </span>
+  </div>
+
+  {/* BOTTOM DECORATIVE EDGE */}
+  <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-70" />
+</section>
+
 
       {/* =====================================================
           ABOUT / EXPERIENCE

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
+
 import {
   FaBars,
   FaTimes,
@@ -30,9 +31,10 @@ function Navbar() {
   const [progress, setProgress] = useState(0);
 
   const langRef = useRef(null);
+  const mobileLangRef = useRef(null);
   const desktopDestRef = useRef(null);
-  const location = useLocation();
 
+  const location = useLocation();
   const { t } = useTranslation();
 
   const languages = [
@@ -56,6 +58,7 @@ function Navbar() {
 
   const navLinks = [
     { name: t("home"), path: "/", icon: <FaHome /> },
+    { name: "About", path: "/about", icon: <FaCompass /> },
     { name: t("gallery"), path: "/gallery", icon: <FaImages /> },
     { name: "Packages", path: "/packages", icon: <FaSuitcase /> },
     { name: t("vehicles"), path: "/vehicles", icon: <FaCar /> },
@@ -63,8 +66,9 @@ function Navbar() {
   ];
 
   const current =
-    languages.find((x) => x.code === i18n.language?.split("-")[0]) ||
-    languages[0];
+    languages.find(
+      (x) => x.code === i18n.language?.split("-")[0]
+    ) || languages[0];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -72,14 +76,26 @@ function Navbar() {
         document.documentElement.scrollHeight - window.innerHeight;
 
       const percentage =
-        scrollHeight > 0 ? (window.scrollY / scrollHeight) * 100 : 0;
+        scrollHeight > 0
+          ? (window.scrollY / scrollHeight) * 100
+          : 0;
 
       setProgress(Math.min(100, Math.max(0, percentage)));
       setScrolled(window.scrollY > 35);
     };
 
     const handleOutsideClick = (e) => {
-      if (langRef.current && !langRef.current.contains(e.target)) {
+      if (
+        langRef.current &&
+        !langRef.current.contains(e.target)
+      ) {
+        setLangOpen(false);
+      }
+
+      if (
+        mobileLangRef.current &&
+        !mobileLangRef.current.contains(e.target)
+      ) {
         setLangOpen(false);
       }
 
@@ -102,7 +118,7 @@ function Navbar() {
     };
   }, []);
 
-  // Close mobile menu when route changes
+  // Close menus when route changes
   useEffect(() => {
     setMenuOpen(false);
     setMobileDestOpen(false);
@@ -110,7 +126,7 @@ function Navbar() {
     setLangOpen(false);
   }, [location.pathname]);
 
-  // Prevent page scrolling when mobile menu is open
+  // Prevent background scrolling when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
 
@@ -134,69 +150,72 @@ function Navbar() {
 
   const isActive = (path) => {
     if (path === "/") return location.pathname === "/";
-    return location.pathname === path ||
-      location.pathname.startsWith(`${path}/`);
+
+    return (
+      location.pathname === path ||
+      location.pathname.startsWith(`${path}/`)
+    );
   };
 
-  const destinationsActive = destinations.some(
-    ([, path]) => isActive(path)
+  const destinationsActive = destinations.some(([, path]) =>
+    isActive(path)
+  );
+
+  const otherNavLinks = navLinks.filter(
+    (item) => item.path !== "/" && item.path !== "/about"
   );
 
   return (
     <>
-      {/* ================= SCROLL PROGRESS ================= */}
-
-      <div className="fixed top-0 left-0 w-full h-[3px] z-[1000] bg-transparent">
+      {/* SCROLL PROGRESS */}
+      <div className="fixed left-0 top-0 z-[1000] h-[3px] w-full bg-transparent">
         <div
           className="h-full bg-gradient-to-r from-[#D4AF37] via-[#F4D77B] to-[#D4AF37] transition-all duration-150"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      {/* ================= NAVBAR ================= */}
-
+      {/* NAVBAR */}
       <nav
-        className={`fixed top-0 left-0 w-full z-[500] transition-all duration-500 ${
+        className={`fixed left-0 top-0 z-[500] w-full transition-all duration-500 ${
           scrolled
-            ? "bg-[#071e13]/95 backdrop-blur-2xl shadow-[0_10px_40px_rgba(0,0,0,0.3)] border-b border-[#D4AF37]/20"
-            : "bg-[#071e13]/75 backdrop-blur-md border-b border-white/10"
+            ? "border-b border-[#D4AF37]/20 bg-[#071e13]/95 shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
+            : "border-b border-white/10 bg-[#071e13]/75 backdrop-blur-md"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          <div className="h-[82px] flex items-center justify-between">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 xl:px-8">
+          <div className="flex h-[76px] items-center justify-between gap-4">
 
             {/* LOGO */}
-
             <Link
               to="/"
-              className="flex items-center gap-3 group shrink-0"
+              className="group flex shrink-0 items-center gap-3"
             >
               <div className="relative">
-                <div className="absolute -inset-1 rounded-full bg-[#D4AF37]/20 blur-md group-hover:bg-[#D4AF37]/40 transition-all" />
+                <div className="absolute -inset-1 rounded-full bg-[#D4AF37]/20 blur-md transition-all group-hover:bg-[#D4AF37]/40" />
 
                 <img
                   src={safarilinklogo}
                   alt="Renlen Tours and Safaris"
-                  className="relative w-12 h-12 rounded-full object-cover border-2 border-[#D4AF37] shadow-lg"
+                  className="relative h-11 w-11 rounded-full border-2 border-[#D4AF37] object-cover shadow-lg sm:h-12 sm:w-12"
                 />
               </div>
 
               <div className="leading-tight">
-                <h2 className="text-white text-lg font-bold tracking-wide group-hover:text-[#F4D77B] transition-colors">
+                <h2 className="text-base font-bold tracking-wide text-white transition-colors group-hover:text-[#F4D77B] sm:text-lg">
                   Renlen Tours
                 </h2>
 
-                <p className="text-[#D4AF37] text-[10px] font-semibold tracking-[0.22em] uppercase mt-1">
+                <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] sm:text-[10px]">
                   Safari Adventures
                 </p>
               </div>
             </Link>
 
             {/* DESKTOP NAVIGATION */}
+            <div className="hidden min-w-0 flex-1 items-center justify-end gap-1 lg:flex">
 
-            <div className="hidden lg:flex items-center gap-1">
-
+              {/* HOME */}
               <Link
                 to="/"
                 className={`nav-link ${isActive("/") ? "nav-active" : ""}`}
@@ -204,8 +223,17 @@ function Navbar() {
                 {t("home")}
               </Link>
 
-              {/* DESTINATIONS DROPDOWN */}
+              {/* ABOUT */}
+              <Link
+                to="/about"
+                className={`nav-link ${
+                  isActive("/about") ? "nav-active" : ""
+                }`}
+              >
+                About
+              </Link>
 
+              {/* DESTINATIONS DROPDOWN */}
               <div
                 className="relative"
                 ref={desktopDestRef}
@@ -213,6 +241,7 @@ function Navbar() {
                 onMouseLeave={() => setDestOpen(false)}
               >
                 <button
+                  type="button"
                   onClick={() => setDestOpen(!destOpen)}
                   className={`nav-link flex items-center gap-2 ${
                     destinationsActive || destOpen ? "nav-active" : ""
@@ -220,33 +249,36 @@ function Navbar() {
                   aria-expanded={destOpen}
                 >
                   {t("destinations")}
+
                   <FaChevronDown
-                    className={`text-[10px] transition-transform duration-300 ${
+                    className={`text-[9px] transition-transform duration-300 ${
                       destOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
 
+                {/* DESTINATIONS MENU */}
                 <div
-                  className={`absolute top-full left-0 pt-5 w-[480px] transition-all duration-300 ${
+                  className={`absolute left-0 top-full w-[440px] pt-4 transition-all duration-300 ${
                     destOpen
-                      ? "opacity-100 visible translate-y-0"
-                      : "opacity-0 invisible translate-y-3 pointer-events-none"
+                      ? "visible translate-y-0 opacity-100"
+                      : "invisible translate-y-3 opacity-0 pointer-events-none"
                   }`}
                 >
-                  <div className="bg-[#0b2417] border border-[#D4AF37]/20 rounded-2xl shadow-2xl overflow-hidden">
+                  <div className="overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[#0b2417] shadow-2xl">
 
-                    <div className="p-5 border-b border-white/10 bg-gradient-to-r from-[#123a25] to-[#0b2417]">
+                    <div className="border-b border-white/10 bg-gradient-to-r from-[#123a25] to-[#0b2417] p-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#D4AF37]">
                           <FaCompass />
                         </div>
 
                         <div>
-                          <h3 className="text-white font-bold">
+                          <h3 className="font-bold text-white">
                             Explore Kenya
                           </h3>
-                          <p className="text-gray-400 text-xs mt-1">
+
+                          <p className="mt-1 text-xs text-gray-400">
                             Discover incredible safari destinations
                           </p>
                         </div>
@@ -259,31 +291,29 @@ function Navbar() {
                           key={path}
                           to={path}
                           onClick={() => setDestOpen(false)}
-                          className={`flex items-center justify-between gap-2 px-3 py-3 rounded-lg text-xs transition-all duration-200 ${
+                          className={`flex items-center justify-between gap-2 rounded-lg px-3 py-3 text-xs transition-all duration-200 ${
                             isActive(path)
                               ? "bg-[#D4AF37]/15 text-[#F4D77B]"
                               : "text-gray-300 hover:bg-white/5 hover:text-[#F4D77B]"
                           }`}
                         >
                           <span>{name}</span>
-                          <FaChevronRight className="text-[9px] opacity-50 shrink-0" />
+                          <FaChevronRight className="shrink-0 text-[9px] opacity-50" />
                         </Link>
                       ))}
                     </div>
 
-                    <div className="px-5 py-3 border-t border-white/10">
-                      <p className="text-[#D4AF37] text-[10px] tracking-[0.15em] uppercase font-semibold">
+                    <div className="border-t border-white/10 px-5 py-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#D4AF37]">
                         Experience the beauty of Africa
                       </p>
                     </div>
-
                   </div>
                 </div>
               </div>
 
-              {/* OTHER LINKS */}
-
-              {navLinks.slice(1).map((item) => (
+              {/* GALLERY, PACKAGES, VEHICLES, CONTACT */}
+              {otherNavLinks.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
@@ -295,12 +325,12 @@ function Navbar() {
                 </Link>
               ))}
 
-              {/* LANGUAGE SELECTOR */}
-
-              <div className="relative ml-2" ref={langRef}>
+              {/* DESKTOP LANGUAGE SELECTOR */}
+              <div className="relative ml-1 shrink-0" ref={langRef}>
                 <button
+                  type="button"
                   onClick={() => setLangOpen(!langOpen)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-full border border-white/10 text-gray-200 hover:border-[#D4AF37]/50 hover:text-[#F4D77B] transition-all text-sm"
+                  className="flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-gray-200 transition-all hover:border-[#D4AF37]/50 hover:text-[#F4D77B]"
                   aria-expanded={langOpen}
                 >
                   <FaGlobe className="text-[#D4AF37]" />
@@ -310,17 +340,18 @@ function Navbar() {
                 </button>
 
                 <div
-                  className={`absolute right-0 top-full mt-3 w-44 bg-[#0b2417] border border-[#D4AF37]/20 rounded-xl shadow-2xl overflow-hidden transition-all duration-200 ${
+                  className={`absolute right-0 top-full z-[600] mt-3 w-40 overflow-hidden rounded-xl border border-[#D4AF37]/20 bg-[#0b2417] shadow-2xl transition-all duration-200 ${
                     langOpen
-                      ? "opacity-100 visible translate-y-0"
-                      : "opacity-0 invisible translate-y-2 pointer-events-none"
+                      ? "visible translate-y-0 opacity-100"
+                      : "invisible translate-y-2 opacity-0 pointer-events-none"
                   }`}
                 >
                   {languages.map((lang) => (
                     <button
                       key={lang.code}
+                      type="button"
                       onClick={() => changeLanguage(lang.code)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-left transition-colors ${
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors ${
                         current.code === lang.code
                           ? "bg-[#D4AF37]/15 text-[#F4D77B]"
                           : "text-gray-300 hover:bg-white/5 hover:text-white"
@@ -338,43 +369,44 @@ function Navbar() {
               </div>
 
               {/* BOOKING BUTTON */}
-
               <a
                 href="https://wa.me/254717554177"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-3 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#D4AF37] hover:bg-[#E8C65A] text-[#082d19] font-bold text-sm shadow-lg shadow-[#D4AF37]/10 hover:shadow-[#D4AF37]/30 hover:-translate-y-0.5 transition-all duration-300"
+                className="ml-2 inline-flex shrink-0 items-center gap-2 rounded-full bg-[#D4AF37] px-4 py-2.5 text-xs font-bold text-[#082d19] shadow-lg shadow-[#D4AF37]/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E8C65A] hover:shadow-[#D4AF37]/30 xl:px-5 xl:text-sm"
               >
-                <FaWhatsapp className="text-lg" />
+                <FaWhatsapp className="text-base" />
                 {t("book")}
               </a>
-
             </div>
 
             {/* TABLET / MOBILE CONTROLS */}
-
-            <div className="lg:hidden flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-3 lg:hidden">
 
               {/* MOBILE LANGUAGE */}
-
-              <div className="relative" ref={langRef}>
+              <div className="relative" ref={mobileLangRef}>
                 <button
+                  type="button"
                   onClick={() => setLangOpen(!langOpen)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 text-white text-xs"
+                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-white"
+                  aria-expanded={langOpen}
                 >
                   <span>{current.flag}</span>
                   <span>{current.code.toUpperCase()}</span>
+                  <FaChevronDown className="text-[9px]" />
                 </button>
 
                 {langOpen && (
-                  <div className="absolute right-0 top-full mt-3 w-40 bg-[#0b2417] border border-[#D4AF37]/20 rounded-xl shadow-2xl overflow-hidden z-[600]">
+                  <div className="absolute right-0 top-full z-[600] mt-3 w-40 overflow-hidden rounded-xl border border-[#D4AF37]/20 bg-[#0b2417] shadow-2xl">
                     {languages.map((lang) => (
                       <button
                         key={lang.code}
+                        type="button"
                         onClick={() => changeLanguage(lang.code)}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-200 hover:bg-white/5"
+                        className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-200 transition-colors hover:bg-white/5"
                       >
-                        {lang.flag} {lang.name}
+                        <span>{lang.flag}</span>
+                        <span>{lang.name}</span>
                       </button>
                     ))}
                   </div>
@@ -382,44 +414,38 @@ function Navbar() {
               </div>
 
               {/* MENU BUTTON */}
-
               <button
+                type="button"
                 onClick={() => setMenuOpen(true)}
-                className="w-11 h-11 rounded-xl border border-[#D4AF37]/30 bg-white/5 text-[#F4D77B] flex items-center justify-center text-xl hover:bg-[#D4AF37]/10 transition-all"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D4AF37]/30 bg-white/5 text-xl text-[#F4D77B] transition-all hover:bg-[#D4AF37]/10 sm:h-11 sm:w-11"
                 aria-label="Open navigation menu"
               >
                 <FaBars />
               </button>
-
             </div>
-
           </div>
         </div>
       </nav>
 
-      {/* ================= MOBILE OVERLAY ================= */}
-
+      {/* MOBILE OVERLAY */}
       <div
         onClick={closeMobile}
-        className={`fixed inset-0 bg-black/70 backdrop-blur-sm z-[700] lg:hidden transition-all duration-300 ${
+        className={`fixed inset-0 z-[700] bg-black/70 backdrop-blur-sm transition-all duration-300 lg:hidden ${
           menuOpen
-            ? "opacity-100 visible"
-            : "opacity-0 invisible pointer-events-none"
+            ? "visible opacity-100"
+            : "invisible pointer-events-none opacity-0"
         }`}
       />
 
-      {/* ================= MOBILE DRAWER ================= */}
-
+      {/* MOBILE DRAWER */}
       <div
-        className={`fixed top-0 right-0 h-[100dvh] w-full sm:w-[390px] bg-[#071e13] z-[800] lg:hidden shadow-2xl transition-transform duration-500 ease-in-out overflow-y-auto ${
+        className={`fixed right-0 top-0 z-[800] h-[100dvh] w-full overflow-y-auto bg-[#071e13] shadow-2xl transition-transform duration-500 ease-in-out sm:w-[390px] lg:hidden ${
           menuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
 
-        {/* Drawer header */}
-
-        <div className="sticky top-0 z-20 flex items-center justify-between p-5 bg-[#071e13]/95 backdrop-blur-xl border-b border-white/10">
-
+        {/* DRAWER HEADER */}
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#071e13]/95 p-5 backdrop-blur-xl">
           <Link
             to="/"
             onClick={closeMobile}
@@ -428,38 +454,114 @@ function Navbar() {
             <img
               src={safarilinklogo}
               alt="Renlen Tours"
-              className="w-11 h-11 rounded-full border-2 border-[#D4AF37] object-cover"
+              className="h-11 w-11 rounded-full border-2 border-[#D4AF37] object-cover"
             />
 
             <div>
-              <h2 className="text-white font-bold">Renlen Tours</h2>
-              <p className="text-[#D4AF37] text-[10px] tracking-[0.2em] uppercase">
+              <h2 className="font-bold text-white">Renlen Tours</h2>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
                 Safari Adventures
               </p>
             </div>
           </Link>
 
           <button
+            type="button"
             onClick={closeMobile}
-            className="w-11 h-11 rounded-full bg-white/5 border border-white/10 text-white flex items-center justify-center text-xl hover:bg-red-500/20 hover:text-red-400 transition-all"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xl text-white transition-all hover:bg-red-500/20 hover:text-red-400"
             aria-label="Close navigation menu"
           >
             <FaTimes />
           </button>
-
         </div>
 
-        {/* Drawer content */}
-
+        {/* DRAWER CONTENT */}
         <div className="p-5">
-
-          <p className="text-[#D4AF37] text-[10px] tracking-[0.2em] uppercase font-bold mb-4">
+          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
             Main Navigation
           </p>
 
           <div className="space-y-2">
 
-            {navLinks.map((item) => (
+            {/* HOME */}
+            <Link
+              to="/"
+              onClick={closeMobile}
+              className={`mobile-link ${
+                isActive("/") ? "mobile-active" : ""
+              }`}
+            >
+              <FaHome className="text-lg text-[#D4AF37]" />
+              <span>{t("home")}</span>
+              <FaChevronRight className="ml-auto text-xs opacity-40" />
+            </Link>
+
+            {/* ABOUT */}
+            <Link
+              to="/about"
+              onClick={closeMobile}
+              className={`mobile-link ${
+                isActive("/about") ? "mobile-active" : ""
+              }`}
+            >
+              <FaCompass className="text-lg text-[#D4AF37]" />
+              <span>About</span>
+              <FaChevronRight className="ml-auto text-xs opacity-40" />
+            </Link>
+
+            {/* DESTINATIONS */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileDestOpen(!mobileDestOpen)}
+                className={`mobile-link ${
+                  destinationsActive ? "mobile-active" : ""
+                }`}
+              >
+                <FaMapMarkedAlt className="text-lg text-[#D4AF37]" />
+                <span>{t("destinations")}</span>
+
+                <FaChevronDown
+                  className={`ml-auto text-xs transition-transform duration-300 ${
+                    mobileDestOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {/* DESTINATION LINKS */}
+              <div
+                className={`grid transition-all duration-300 ${
+                  mobileDestOpen
+                    ? "mt-2 grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="space-y-1 rounded-xl border border-white/5 bg-[#0d2b1b] p-3">
+                    {destinations.map(([name, path]) => (
+                      <Link
+                        key={path}
+                        to={path}
+                        onClick={closeMobile}
+                        className={`block rounded-lg px-4 py-3 text-sm transition-colors ${
+                          isActive(path)
+                            ? "bg-[#D4AF37]/10 text-[#F4D77B]"
+                            : "text-gray-300 hover:bg-white/5 hover:text-[#F4D77B]"
+                        }`}
+                      >
+                        <span className="flex items-center justify-between">
+                          {name}
+                          <FaChevronRight className="text-[9px] opacity-40" />
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* GALLERY, PACKAGES, VEHICLES, CONTACT */}
+            {otherNavLinks.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
@@ -468,82 +570,30 @@ function Navbar() {
                   isActive(item.path) ? "mobile-active" : ""
                 }`}
               >
-                <span className="text-[#D4AF37] text-lg">
+                <span className="text-lg text-[#D4AF37]">
                   {item.icon}
                 </span>
+
                 <span>{item.name}</span>
+
                 <FaChevronRight className="ml-auto text-xs opacity-40" />
               </Link>
             ))}
-
           </div>
 
-          {/* Mobile destinations */}
-
-          <div className="mt-7">
-
-            <button
-              onClick={() => setMobileDestOpen(!mobileDestOpen)}
-              className={`w-full mobile-link ${
-                destinationsActive ? "mobile-active" : ""
-              }`}
-            >
-              <FaMapMarkedAlt className="text-[#D4AF37] text-lg" />
-              <span>{t("destinations")}</span>
-
-              <FaChevronDown
-                className={`ml-auto text-xs transition-transform duration-300 ${
-                  mobileDestOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            <div
-              className={`grid transition-all duration-300 ${
-                mobileDestOpen
-                  ? "grid-rows-[1fr] opacity-100 mt-2"
-                  : "grid-rows-[0fr] opacity-0"
-              }`}
-            >
-              <div className="overflow-hidden">
-                <div className="bg-[#0d2b1b] border border-white/5 rounded-xl p-3 space-y-1">
-                  {destinations.map(([name, path]) => (
-                    <Link
-                      key={path}
-                      to={path}
-                      onClick={closeMobile}
-                      className={`block px-4 py-3 rounded-lg text-sm transition-colors ${
-                        isActive(path)
-                          ? "text-[#F4D77B] bg-[#D4AF37]/10"
-                          : "text-gray-300 hover:text-[#F4D77B] hover:bg-white/5"
-                      }`}
-                    >
-                      <span className="flex items-center justify-between">
-                        {name}
-                        <FaChevronRight className="text-[9px] opacity-40" />
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Mobile booking card */}
-
-          <div className="mt-8 p-5 rounded-2xl border border-[#D4AF37]/25 bg-gradient-to-br from-[#123a25] to-[#0b2417]">
-
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center">
+          {/* MOBILE BOOKING CARD */}
+          <div className="mt-8 rounded-2xl border border-[#D4AF37]/25 bg-gradient-to-br from-[#123a25] to-[#0b2417] p-5">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D4AF37]/15 text-[#D4AF37]">
                 <FaCompass />
               </div>
 
               <div>
-                <h3 className="text-white font-bold text-sm">
+                <h3 className="text-sm font-bold text-white">
                   Ready for an adventure?
                 </h3>
-                <p className="text-gray-400 text-xs">
+
+                <p className="text-xs text-gray-400">
                   Let's plan your next safari.
                 </p>
               </div>
@@ -554,38 +604,36 @@ function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={closeMobile}
-              className="flex items-center justify-center gap-3 w-full py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E8C65A] text-[#082d19] font-bold text-sm transition-all"
+              className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#D4AF37] py-3 text-sm font-bold text-[#082d19] transition-all hover:bg-[#E8C65A]"
             >
               <FaWhatsapp className="text-lg" />
               Book Your Safari
             </a>
-
           </div>
 
-          {/* Contact */}
-
-          <div className="mt-6 pt-5 border-t border-white/10 text-center">
-            <p className="text-gray-500 text-xs">
+          {/* CONTACT INFORMATION */}
+          <div className="mt-6 border-t border-white/10 pt-5 text-center">
+            <p className="text-xs text-gray-500">
               Renlen Tours & Safaris
             </p>
-            <p className="text-[#D4AF37] text-xs mt-2">
+
+            <p className="mt-2 text-xs text-[#D4AF37]">
               Kajiado, Kenya
             </p>
           </div>
-
         </div>
       </div>
 
-      {/* ================= CUSTOM STYLES ================= */}
-
+      {/* CUSTOM STYLES */}
       <style>{`
         .nav-link {
           position: relative;
           display: inline-flex;
           align-items: center;
-          padding: 11px 12px;
+          justify-content: center;
+          padding: 10px 9px;
           color: #e5e7eb;
-          font-size: 13px;
+          font-size: 12px;
           font-weight: 600;
           border-radius: 10px;
           white-space: nowrap;
@@ -606,8 +654,8 @@ function Navbar() {
           content: "";
           position: absolute;
           bottom: 3px;
-          left: 12px;
-          right: 12px;
+          left: 10px;
+          right: 10px;
           height: 2px;
           background: #D4AF37;
           border-radius: 10px;
@@ -618,7 +666,7 @@ function Navbar() {
           align-items: center;
           gap: 14px;
           width: 100%;
-          padding: 15px 16px;
+          padding: 14px 16px;
           border-radius: 13px;
           color: #e5e7eb;
           font-size: 14px;
